@@ -1,0 +1,19 @@
+{
+  "name": "goup",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/api", "apps/web"],
+  "scripts": {
+    "dev": "concurrently -n api,web \"npm run dev -w @goup/api\" \"npm run dev -w @goup/web\"",
+    "build": "npm run generate && npm run assets && npm run build -w @goup/api && npm run build -w @goup/web",
+    "test": "npm run test -w @goup/api",
+    "generate": "npm run generate -w @goup/api",
+    "migrate": "npm run migrate -w @goup/api",
+    "seed": "npm run seed -w @goup/api",
+    "assets": "node scripts/vision-assets.mjs",
+    "start": "npm run start -w @goup/api",
+    "start:hosted": "npm run migrate && npm start"
+  },
+  "devDependencies": { "concurrently": "latest" },
+  "engines": { "node": ">=22.12" }
+}

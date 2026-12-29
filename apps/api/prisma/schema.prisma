@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+enum QuestionType {
+  SINGLE
+  MULTIPLE
+  TEXT
+  SPOKEN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum AttemptStatus {
+  PREPARING
+  ACTIVE
+  COMPLETED
+  TERMINATED
+  RESET
+}
+
+enum QuestionStatus {
+  DRAFT
+  APPROVED
+}
+
+enum SelectionMode {
+  RANDOM
+  PICKED
+}
+
+enum ContentKind {
+  ABOUT
+  INSTRUCTIONS
+  CONSENT
+}
+
+model User {
+  id          String          @id @default(uuid())
+  email       String?         @unique
+  role        Role            @default(STUDENT)
+  profile     StudentProfile?
+  assignments Assignment[]
+  attempts    Attempt[]
+  audit       AuditLog[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model StudentProfile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  registerNumber String   @unique
+  password       String   @default("")
+  phone          String   @default("")
+  college        String
+  department     String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Domain {
+  id        String           @id @default(uuid())
+  name      String           @unique
+  enabled   Boolean          @default(true)
+  questions Question[]
+  rules     TestDomainRule[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}
+
+model Question {
+  id          String         @id @default(uuid())
+  domainId    String
+  domain      Domain         @relation(fields: [domainId], references: [id], onDelete: Restrict)
+  type        QuestionType
+  status      QuestionStatus @default(APPROVED)
+  prompt      String
+  modelAnswer String         @default("")
+  keywords    String[]
+  marks       Float
+  difficulty  Difficulty
+  topic       String
+  options     Option[]
+  pickedIn    TestQuestion[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  @@index([domainId, difficulty, status])
+}
+
+model Option {
+  id         String   @id @default(uuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  correct    Boolean
+  position   Int
+  @@index([questionId])
+}
+
+model Test {
+  id                 String           @id @default(uuid())
+  title              String
+  description        String           @default("")
+  version            Int              @default(1)
+  parentId           String?
+  selectionMode      SelectionMode    @default(RANDOM)
+  published          Boolean          @default(false)
+  durationMinutes    Int
+  questionSeconds    Int
+  passPercent        Float
+  negativeMarks      Float            @default(0)
+  randomize          Boolean          @default(true)
+  attemptLimit       Int              @default(1)
+  opensAt            DateTime?
+  closesAt           DateTime?
+  rules              TestDomainRule[]
+  pickedQuestions    TestQuestion[]
+  assignments        Assignment[]
+  attempts           Attempt[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+}
+
+model TestQuestion {
+  id         String   @id @default(uuid())
+  testId     String
+  test       Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  position   Int
+  @@unique([testId, questionId])
+  @@index([testId, position])
+}
+
+model TestDomainRule {
+  id         String   @id @default(uuid())
+  testId     String
+  test       Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  domainId   String
+  domain     Domain   @relation(fields: [domainId], references: [id], onDelete: Restrict)
+  easy       Int      @default(0)
+  medium     Int      @default(0)
+  hard       Int      @default(0)
+  @@unique([testId, domainId])
+}
+
+model Assignment {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  testId    String
+  test      Test     @relation(fields: [testId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@unique([userId, testId])
+}
+
+model Attempt {
+  id             String        @id @default(uuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  testId         String
+  test           Test          @relation(fields: [testId], references: [id], onDelete: Restrict)
+  status         AttemptStatus @default(PREPARING)
+  phase          String        @default("ABOUT")
+  content        Json
+  settings       Json
+  testSnapshot   Json
+  consentAt      DateTime?
+  startedAt      DateTime?
+  deadline       DateTime?
+  lastHeartbeat  DateTime?
+  questionStartedAt DateTime?
+  currentPosition Int          @default(0)
+  endedAt        DateTime?
+  reason         String?
+  score          Float?
+  maxScore       Float?
+  overrideScore  Float?
+  overrideReason String?
+  questions      AttemptQuestion[]
+  violations     Violation[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  @@index([userId, testId, status])
+  @@index([status, createdAt])
+}
+
+model AttemptQuestion {
+  id        String   @id @default(uuid())
+  attemptId String
+  attempt   Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  position  Int
+  snapshot  Json
+  answer    Answer?
+  @@unique([attemptId, position])
+}
+
+model Answer {
+  id                String          @id @default(uuid())
+  attemptQuestionId String          @unique
+  attemptQuestion   AttemptQuestion @relation(fields: [attemptQuestionId], references: [id], onDelete: Cascade)
+  response          Json
+  score             Float?
+  feedback          String?
+  manualReview      Boolean         @default(false)
+  updatedAt         DateTime        @updatedAt
+}
+
+model Violation {
+  id        String   @id @default(uuid())
+  attemptId String
+  attempt   Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  type      String
+  snapshot  String?
+  createdAt DateTime @default(now())
+  @@index([attemptId, createdAt])
+}
+
+model ContentPage {
+  id        String      @id @default(uuid())
+  kind      ContentKind
+  version   Int
+  body      String
+  createdAt DateTime    @default(now())
+  @@unique([kind, version])
+}
+
+model Setting {
+  id        String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action    String
+  entity    String
+  entityId  String?
+  detail    Json
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
