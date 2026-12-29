@@ -1141,26 +1141,44 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
           <h2 style={{ fontSize: "1.25rem", marginBottom: 16 }}>{current.prompt}</h2>
           {perSeconds > 0 && <p style={{ marginBottom: 12 }}>Question time remaining: <strong className="tabular">{duration(questionRemaining)}</strong></p>}
 
-          <div className="answer-options">
-            {current.options.map((o: any, optIdx: number) => {
-              const checked = answer.selected.includes(o.id);
-              return (
-                <label key={o.id} className={`answer-card${checked ? " selected" : ""}`}>
-                  <input
-                    type={current.type === "SINGLE" ? "radio" : "checkbox"}
-                    name={current.id}
-                    checked={checked}
-                    onChange={e => change(current.id, {
-                      text: "",
-                      selected: current.type === "SINGLE" ? [o.id] : e.target.checked ? [...answer.selected, o.id] : answer.selected.filter(x => x !== o.id)
-                    })}
-                  />
-                  <span className="option-letter">{LETTERS[optIdx] ?? optIdx + 1}</span>
-                  <span style={{ fontSize: "0.95rem", fontWeight: 500 }}>{o.text}</span>
-                </label>
-              );
-            })}
-          </div>
+          {current.type === "TEXT" || current.type === "SPOKEN" ? (
+            <div className="form" style={{ gap: 10 }}>
+              <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", margin: 0 }}>
+                Write a clear, professional, well-structured response in English. Focus on clarity, tone, grammar, and practical action.
+              </p>
+              <textarea
+                rows={7}
+                value={answer.text}
+                placeholder="Type your response here..."
+                onChange={e => change(current.id, { selected: [], text: e.target.value })}
+                style={{ width: "100%", fontSize: "0.96rem", lineHeight: 1.55 }}
+              />
+              <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "right" }}>
+                {answer.text.trim() ? answer.text.trim().split(/\s+/).length : 0} words
+              </div>
+            </div>
+          ) : (
+            <div className="answer-options">
+              {current.options.map((o: any, optIdx: number) => {
+                const checked = answer.selected.includes(o.id);
+                return (
+                  <label key={o.id} className={`answer-card${checked ? " selected" : ""}`}>
+                    <input
+                      type={current.type === "SINGLE" ? "radio" : "checkbox"}
+                      name={current.id}
+                      checked={checked}
+                      onChange={e => change(current.id, {
+                        text: "",
+                        selected: current.type === "SINGLE" ? [o.id] : e.target.checked ? [...answer.selected, o.id] : answer.selected.filter(x => x !== o.id)
+                      })}
+                    />
+                    <span className="option-letter">{LETTERS[optIdx] ?? optIdx + 1}</span>
+                    <span style={{ fontSize: "0.95rem", fontWeight: 500 }}>{o.text}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
 
           <div className="form-actions" style={{ marginTop: 20, justifyContent: "space-between" }}>
             <button type="button" className="secondary" disabled={index === 0 || !!perSeconds || scoring} onClick={() => void move(index - 1)}>Previous</button>

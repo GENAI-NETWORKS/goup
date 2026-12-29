@@ -8,7 +8,10 @@ const LETTERS = ["A", "B", "C", "D"] as const;
 type OptionDraft = { text: string; correct: boolean };
 type QuestionCardDraft = {
   id?: string;
+  type: "SINGLE" | "TEXT";
   prompt: string;
+  modelAnswer?: string;
+  keywords?: string;
   options: [OptionDraft, OptionDraft, OptionDraft, OptionDraft];
   saved?: boolean;
 };
@@ -22,7 +25,10 @@ type DomainSlotDraft = {
 
 function blankQuestion(): QuestionCardDraft {
   return {
+    type: "SINGLE",
     prompt: "",
+    modelAnswer: "",
+    keywords: "",
     options: [
       { text: "", correct: true },
       { text: "", correct: false },
@@ -97,8 +103,13 @@ export function QuestionStudio() {
       }
       for (let qIdx = 0; qIdx < slot.questions.length; qIdx++) {
         const q = slot.questions[qIdx];
-        if (!q.prompt.trim() || q.options.some(o => !o.text.trim())) {
-          setError(`Complete Question ${qIdx + 1} and all 4 options in "${slot.name}".`);
+        if (!q.prompt.trim()) {
+          setError(`Enter the prompt for Question ${qIdx + 1} in "${slot.name}".`);
+          setActiveSlotIdx(sIdx);
+          return;
+        }
+        if (q.type === "SINGLE" && q.options.some(o => !o.text.trim())) {
+          setError(`Complete all 4 options for Question ${qIdx + 1} in "${slot.name}".`);
           setActiveSlotIdx(sIdx);
           return;
         }
@@ -124,16 +135,29 @@ export function QuestionStudio() {
         for (let qIdx = 0; qIdx < updatedQuestions.length; qIdx++) {
           const q = updatedQuestions[qIdx];
           if (q.saved && q.id) continue;
-          const payload = {
-            domainId,
-            type: "SINGLE",
-            status: "APPROVED",
-            topic: trimmedName,
-            difficulty: "MEDIUM",
-            marks: 1,
-            prompt: q.prompt.trim(),
-            options: q.options.map(o => ({ text: o.text.trim(), correct: o.correct }))
-          };
+          const payload = q.type === "TEXT"
+            ? {
+              domainId,
+              type: "TEXT",
+              status: "APPROVED",
+              topic: trimmedName,
+              difficulty: "MEDIUM",
+              marks: 5,
+              prompt: q.prompt.trim(),
+              modelAnswer: (q.modelAnswer || "").trim(),
+              keywords: (q.keywords || "").split(",").map(k => k.trim()).filter(Boolean),
+              options: []
+            }
+            : {
+              domainId,
+              type: "SINGLE",
+              status: "APPROVED",
+              topic: trimmedName,
+              difficulty: "MEDIUM",
+              marks: 1,
+              prompt: q.prompt.trim(),
+              options: q.options.map(o => ({ text: o.text.trim(), correct: o.correct }))
+            };
           const savedQ = await api<any>(q.id ? `/questions/${q.id}` : "/questions", q.id ? "PATCH" : "POST", payload);
           updatedQuestions[qIdx] = { ...q, id: savedQ.id, saved: true };
           savedCount++;
@@ -237,41 +261,75 @@ export function QuestionStudio() {
           <div className="form" style={{ gap: 16 }}>
             {activeSlot.questions.map((q, qIdx) => (
               <div key={qIdx} className="inset" style={{ gap: 12 }}>
-                <div className="toolbar" style={{ justifyContent: "space-between" }}>
-                  <strong>Question {qIdx + 1}</strong>
+                <div className="toolbar" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                  <div className="toolbar" style={{ gap: 10 }}>
+                    <strong>Question {qIdx + 1}</strong>
+                    <select
+                      aria-label={`Question ${qIdx + 1} type`}
+                      value={q.type}
+                      onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({
+                        ...old,
+                        type: e.target.value as "SINGLE" | "TEXT"
+                      }))}
+                      style={{ minHeight: 34, padding: "4px 10px" }}
+                    >
+                      <option value="SINGLE">Multiple choice (A-D)</option>
+                      <option value="TEXT">English Communication (Written)</option>
+                    </select>
+                  </div>
                   {q.saved && <StatusChip tone="success">Saved</StatusChip>}
                 </div>
                 <textarea
                   rows={2}
                   value={q.prompt}
-                  placeholder={`Enter question ${qIdx + 1}…`}
+                  placeholder={q.type === "TEXT" ? `Enter workplace communication scenario for Question ${qIdx + 1}...` : `Enter question ${qIdx + 1}…`}
                   onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({ ...old, prompt: e.target.value }))}
                 />
-                <div className="form-grid">
-                  {q.options.map((opt, oIdx) => (
-                    <div key={oIdx} className={`option-row${opt.correct ? " correct" : ""}`}>
-                      <span className="option-letter">{LETTERS[oIdx]}</span>
-                      <input
-                        type="radio"
-                        name={`q-${activeSlotIdx}-${qIdx}-correct`}
-                        checked={opt.correct}
-                        aria-label={`Mark option ${LETTERS[oIdx]} as correct`}
-                        onChange={() => updateQuestion(activeSlotIdx, qIdx, old => ({
-                          ...old,
-                          options: old.options.map((o, i) => ({ ...o, correct: i === oIdx })) as QuestionCardDraft["options"]
-                        }))}
+                {q.type === "TEXT" ? (
+                  <div className="form" style={{ gap: 10 }}>
+                    <Field label="Evaluation guide / model response (optional)">
+                      <textarea
+                        rows={2}
+                        value={q.modelAnswer ?? ""}
+                        placeholder="Describe what a strong, professional English response should include..."
+                        onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({ ...old, modelAnswer: e.target.value }))}
                       />
+                    </Field>
+                    <Field label="Key communication points (comma-separated, optional)">
                       <input
-                        value={opt.text}
-                        placeholder={`Option ${LETTERS[oIdx]}`}
-                        onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({
-                          ...old,
-                          options: old.options.map((o, i) => (i === oIdx ? { ...o, text: e.target.value } : o)) as QuestionCardDraft["options"]
-                        }))}
+                        value={q.keywords ?? ""}
+                        placeholder="e.g. empathy, clear plan, timeline, ownership, follow-up"
+                        onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({ ...old, keywords: e.target.value }))}
                       />
-                    </div>
-                  ))}
-                </div>
+                    </Field>
+                  </div>
+                ) : (
+                  <div className="form-grid">
+                    {q.options.map((opt, oIdx) => (
+                      <div key={oIdx} className={`option-row${opt.correct ? " correct" : ""}`}>
+                        <span className="option-letter">{LETTERS[oIdx]}</span>
+                        <input
+                          type="radio"
+                          name={`q-${activeSlotIdx}-${qIdx}-correct`}
+                          checked={opt.correct}
+                          aria-label={`Mark option ${LETTERS[oIdx]} as correct`}
+                          onChange={() => updateQuestion(activeSlotIdx, qIdx, old => ({
+                            ...old,
+                            options: old.options.map((o, i) => ({ ...o, correct: i === oIdx })) as QuestionCardDraft["options"]
+                          }))}
+                        />
+                        <input
+                          value={opt.text}
+                          placeholder={`Option ${LETTERS[oIdx]}`}
+                          onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({
+                            ...old,
+                            options: old.options.map((o, i) => (i === oIdx ? { ...o, text: e.target.value } : o)) as QuestionCardDraft["options"]
+                          }))}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
