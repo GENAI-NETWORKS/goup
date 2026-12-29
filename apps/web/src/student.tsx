@@ -774,7 +774,6 @@ function StudentHome({ dark, toggleDark }: { dark: boolean; toggleDark: () => vo
                   <div className="spotlight-test" key={a.id}>
                     <div className="spotlight-test-info">
                       <strong>{a.test.title}</strong>
-                      <span>{a.test.durationMinutes} min · Pass {a.test.passPercent}% · {a.attempts.length} previous</span>
                     </div>
                     {a.attempts.some((x: any) => x.status === "TERMINATED") ? (
                       <div className="spotlight-pill danger"><WarningTriangle /> Terminated</div>
