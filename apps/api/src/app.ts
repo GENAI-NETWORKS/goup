@@ -7,6 +7,7 @@ import { reports } from "./results.js";
 import { AppError } from "./core.js";
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "1mb" }));
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api", admin, flow, reports);

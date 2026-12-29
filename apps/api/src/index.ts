@@ -6,7 +6,13 @@ import { db } from "./db.js";
 import { maintain } from "./maintenance.js";
 
 const webRoot = fileURLToPath(new URL("../../web/dist", import.meta.url));
-app.use(express.static(webRoot));
+app.use(express.static(webRoot, {
+  maxAge: "1d",
+  setHeaders(res, path) {
+    if (path.endsWith(".html")) res.setHeader("Cache-Control", "no-cache");
+    else if (path.includes("/assets/")) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  }
+}));
 app.get("/{*path}", (_req, res) => {
   if (existsSync(webRoot + "/index.html")) { res.sendFile(webRoot + "/index.html"); return; }
   res.status(404).json({ error: "Use the Vite client in development." });
