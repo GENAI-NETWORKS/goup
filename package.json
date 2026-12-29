@@ -10,7 +10,8 @@
     "generate": "npm run generate -w @goup/api",
     "migrate": "npm run migrate -w @goup/api",
     "seed": "npm run seed -w @goup/api",
-    "assets": "node scripts/vision-assets.mjs && npm run generate && npm run build -w @goup/api && npm run build -w @goup/web",
+    "assets": "node scripts/vision-assets.mjs",
+    "postinstall": "npm run build",
     "start": "npm run start -w @goup/api",
     "start:hosted": "npm run migrate && npm start"
   },
