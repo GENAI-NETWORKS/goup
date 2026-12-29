@@ -304,6 +304,17 @@ admin.post("/tests/:id/publish", async (req, res) => {
   const item = await db.test.update({ where: { id: test.id }, data: { published: true } });
   await audit("publish", "test", item.id); res.json(item);
 });
+admin.delete("/tests/:id", async (req, res) => {
+  const id = req.params.id;
+  await db.test.findUniqueOrThrow({ where: { id } });
+  await db.attempt.deleteMany({ where: { testId: id } });
+  await db.assignment.deleteMany({ where: { testId: id } });
+  await db.testQuestion.deleteMany({ where: { testId: id } });
+  await db.testDomainRule.deleteMany({ where: { testId: id } });
+  await db.test.delete({ where: { id } });
+  await audit("delete", "test", id);
+  res.json({ deleted: true });
+});
 
 admin.get("/students", async (_req, res) => res.json(await db.user.findMany({
   where: { role: "STUDENT" }, include: { profile: true, assignments: { include: { test: true } } }, orderBy: { email: "asc" }

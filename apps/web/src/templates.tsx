@@ -73,6 +73,7 @@ export function InterviewTemplates() {
   const [deletingDomain, setDeletingDomain] = useState<any | null>(null);
   const [editingQuestion, setEditingQuestion] = useState<any | null>(null);
   const [deletingQuestion, setDeletingQuestion] = useState<any | null>(null);
+  const [deletingTest, setDeletingTest] = useState<any | null>(null);
   const [assignStudentIds, setAssignStudentIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -400,6 +401,7 @@ export function InterviewTemplates() {
                     <button type="button" className="secondary" onClick={() => setViewingTest(t)}>View questions</button>
                     <button type="button" className="secondary" onClick={() => startEdit(t)}>Edit</button>
                     <button type="button" className="secondary" onClick={() => void duplicateTemplate(t.id)} title="Duplicate"><Icon name="copy" size={14} /></button>
+                    <button type="button" className="secondary" style={{ color: "var(--danger)" }} onClick={() => setDeletingTest(t)} title="Delete template" aria-label="Delete template"><Icon name="trash" size={14} /></button>
                   </div>
                 )
               }
@@ -542,6 +544,23 @@ export function InterviewTemplates() {
               setDeletingQuestion(null);
               refresh();
               toast("Question deleted.");
+            } catch (err) { toast(errorText(err), true); }
+          }}
+        />
+      )}
+      {deletingTest && (
+        <ConfirmDialog
+          title="Delete template"
+          message={`Delete "${deletingTest.title}" (v${deletingTest.version ?? 1}) and all its assignments/attempts? This cannot be undone.`}
+          confirmLabel="Delete"
+          danger
+          onCancel={() => setDeletingTest(null)}
+          onConfirm={async () => {
+            try {
+              await api(`/tests/${deletingTest.id}`, "DELETE");
+              setDeletingTest(null);
+              refresh();
+              toast("Template deleted.");
             } catch (err) { toast(errorText(err), true); }
           }}
         />
