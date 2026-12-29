@@ -14,6 +14,7 @@
     "start": "npm run start -w @goup/api",
     "start:hosted": "npm run migrate && npm start"
   },
+  "dependencies": { "@supabase/supabase-js": "^2.0.0" },
   "devDependencies": { "concurrently": "latest" },
   "engines": { "node": ">=22.12" }
 }
