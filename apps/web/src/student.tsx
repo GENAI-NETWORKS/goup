@@ -1095,6 +1095,88 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
   const duration = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
 
   if (["COMPLETED", "TERMINATED", "RESET"].includes(a.status)) {
+    const score = Number(a.score ?? 0);
+    const maxScore = Number(a.maxScore ?? 0);
+    const percent = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+    const passPercent = Number(a.test?.passPercent ?? 60);
+    const passed = a.status === "COMPLETED" && maxScore > 0 && percent >= passPercent;
+    const candidate = loadSession()?.username || "Candidate";
+    const completedDate = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+
+    function downloadReport() {
+      const origin = window.location.origin;
+      const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${a.test?.title ?? "Assessment"} - Result Report</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Inter", Arial, sans-serif; color: #0f172a; background: #f1f5f9; padding: 32px; }
+    .sheet { max-width: 760px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(15,23,42,0.12); border: 1px solid #e2e8f0; }
+    .banner { background: linear-gradient(135deg, #0b1020 0%, #1e293b 55%, #1d4ed8 100%); color: #ffffff; padding: 28px 34px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { width: 52px; height: 52px; border-radius: 12px; background: #0b1020; padding: 2px; border: 1px solid rgba(255,255,255,0.2); }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+    .doc-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); }
+    .body { padding: 32px 34px; }
+    .title { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f172a; }
+    .sub { margin: 0 0 24px; font-size: 13px; color: #64748b; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+    .meta-box { padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+    .meta-box small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 4px; }
+    .meta-box strong { font-size: 15px; color: #0f172a; }
+    .score-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 20px; border-radius: 14px; background: #f8fafc; border: 1px solid #cbd5e1; margin-bottom: 24px; text-align: center; }
+    .score-item small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
+    .score-item strong { display: block; font-size: 26px; font-weight: 800; margin-top: 6px; color: #0f172a; }
+    .outcome { display: inline-block; margin-top: 6px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: ${passed ? "#dcfce7" : "#fee2e2"}; color: ${passed ? "#166534" : "#991b1b"}; }
+    .footer { border-top: 1px solid #e2e8f0; padding: 18px 34px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #64748b; background: #f8fafc; }
+    @media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; border: none; border-radius: 0; } }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="banner">
+      <div class="brand">
+        <img src="${origin}/brand/favicon-180.png" alt="Neural Gen-AI Networks" />
+        <div>
+          <h1>Neural Gen-AI Networks</h1>
+          <p>GoUp Assessment Platform | EduTech Division, Salem</p>
+        </div>
+      </div>
+      <div class="doc-tag">Official Result</div>
+    </div>
+    <div class="body">
+      <h2 class="title">${a.test?.title ?? "Assessment"}</h2>
+      <p class="sub">Candidate Assessment Summary Report</p>
+      <div class="meta">
+        <div class="meta-box"><small>Candidate Username</small><strong>${candidate}</strong></div>
+        <div class="meta-box"><small>Date</small><strong>${completedDate}</strong></div>
+        <div class="meta-box"><small>Assessment Status</small><strong>${a.status}</strong></div>
+        <div class="meta-box"><small>Pass Threshold</small><strong>${passPercent}%</strong></div>
+      </div>
+      <div class="score-card">
+        <div class="score-item"><small>Score</small><strong>${score} / ${maxScore}</strong></div>
+        <div class="score-item"><small>Percentage</small><strong>${percent}%</strong></div>
+        <div class="score-item"><small>Result</small><span class="outcome">${passed ? "PASSED" : "NOT PASSED"}</span></div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>1st Floor Brindhavanam Building, CC Road, Old Bus Stand, Salem 636001</span>
+      <span>https://genainetworks.in</span>
+    </div>
+  </div>
+  <script>window.onload = function() { setTimeout(function() { window.print(); }, 250); };</script>
+</body>
+</html>`;
+      const win = window.open("", "_blank", "width=900,height=720");
+      if (!win) return;
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    }
+
     return (
       <StudentShell title="Completed" session={loadSession()} dark={dark} toggleDark={toggleDark}>
         <Panel>
@@ -1106,7 +1188,25 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
             )}
             <h1>{a.status === "COMPLETED" ? "Assessment submitted" : "Assessment ended"}</h1>
             <p>{a.reason ?? a.status}</p>
-            <button onClick={() => nav("/student")}>Return to portal</button>
+
+            {a.status === "COMPLETED" && maxScore > 0 && (
+              <div className="stats-grid" style={{ width: "100%", maxWidth: 520, margin: "8px auto 14px" }}>
+                <div className="stat-card"><small>Score</small><strong>{score} / {maxScore}</strong></div>
+                <div className="stat-card"><small>Percentage</small><strong>{percent}%</strong></div>
+                <div className="stat-card"><small>Result</small><strong style={{ color: passed ? "#16a34a" : "#dc2626" }}>{passed ? "Passed" : "Not passed"}</strong></div>
+              </div>
+            )}
+
+            <div className="toolbar" style={{ justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
+              {a.status === "COMPLETED" && (
+                <button type="button" onClick={downloadReport}>
+                  Download Result (PDF)
+                </button>
+              )}
+              <button type="button" className={a.status === "COMPLETED" ? "secondary" : ""} onClick={() => nav("/student")}>
+                Return to portal
+              </button>
+            </div>
           </div>
         </Panel>
       </StudentShell>
