@@ -2310,3 +2310,58 @@ footer a { color: var(--primary); }
   font-weight: 700;
   color: rgba(255, 255, 255, 0.95);
 }
+
+/* Glassmorphism polish for cards, panels, and buttons */
+.panel,
+.stat-card,
+.inset,
+.blueprint,
+.modal,
+.drawer-panel {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.admin-light .panel,
+.admin-light .stat-card,
+.admin-light .inset {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.spotlight-card,
+.spotlight-test,
+.gemini-composer,
+.visual-fee-row,
+.visual-info-card {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+button,
+.visual-action-btn,
+.gemini-chip {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+button:not(.ghost):not(.icon-button):not(.sort-btn):not(.cmd-brand-toggle):hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22);
+}
+
+button.secondary {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.student-float-shell button.secondary,
+.student-shell button.secondary {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
