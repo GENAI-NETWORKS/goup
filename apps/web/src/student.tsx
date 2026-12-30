@@ -1122,7 +1122,8 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
   <meta charset="utf-8" />
   <title>${a.test?.title ?? "Assessment"} - Result Report</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @page { size: A4; margin: 12mm; }
     body { margin: 0; font-family: "Inter", Arial, sans-serif; color: #0f172a; background: #f1f5f9; padding: 32px; }
     .sheet { max-width: 760px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(15,23,42,0.12); border: 1px solid #e2e8f0; }
     .banner { background: linear-gradient(135deg, #0b1020 0%, #1e293b 55%, #1d4ed8 100%); color: #ffffff; padding: 28px 34px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
