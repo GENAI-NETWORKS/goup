@@ -1114,79 +1114,152 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
     const candidate = loadSession()?.username || "Candidate";
     const completedDate = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
 
-    function downloadReport() {
-      const origin = window.location.origin;
-      const html = `<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8" />
-  <title>${a.test?.title ?? "Assessment"} - Result Report</title>
-  <style>
-    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    @page { size: A4; margin: 12mm; }
-    body { margin: 0; font-family: "Inter", Arial, sans-serif; color: #0f172a; background: #f1f5f9; padding: 32px; }
-    .sheet { max-width: 760px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(15,23,42,0.12); border: 1px solid #e2e8f0; }
-    .banner { background: linear-gradient(135deg, #0b1020 0%, #1e293b 55%, #1d4ed8 100%); color: #ffffff; padding: 28px 34px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .brand img { width: 52px; height: 52px; border-radius: 12px; background: #0b1020; padding: 2px; border: 1px solid rgba(255,255,255,0.2); }
-    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.01em; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
-    .doc-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); }
-    .body { padding: 32px 34px; }
-    .title { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f172a; }
-    .sub { margin: 0 0 24px; font-size: 13px; color: #64748b; }
-    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
-    .meta-box { padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
-    .meta-box small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 4px; }
-    .meta-box strong { font-size: 15px; color: #0f172a; }
-    .score-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 20px; border-radius: 14px; background: #f8fafc; border: 1px solid #cbd5e1; margin-bottom: 24px; text-align: center; }
-    .score-item small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
-    .score-item strong { display: block; font-size: 26px; font-weight: 800; margin-top: 6px; color: #0f172a; }
-    .outcome { display: inline-block; margin-top: 6px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: ${passed ? "#dcfce7" : "#fee2e2"}; color: ${passed ? "#166534" : "#991b1b"}; }
-    .footer { border-top: 1px solid #e2e8f0; padding: 18px 34px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #64748b; background: #f8fafc; }
-    @media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; border: none; border-radius: 0; } }
-  </style>
-</head>
-<body>
-  <div class="sheet">
-    <div class="banner">
-      <div class="brand">
-        <img src="${origin}/brand/favicon-180.png" alt="Neural Gen-AI Networks" />
-        <div>
-          <h1>Neural Gen-AI Networks</h1>
-          <p>GoUp Assessment Platform | EduTech Division, Salem</p>
-        </div>
-      </div>
-      <div class="doc-tag">Official Result</div>
-    </div>
-    <div class="body">
-      <h2 class="title">${a.test?.title ?? "Assessment"}</h2>
-      <p class="sub">Candidate Assessment Summary Report</p>
-      <div class="meta">
-        <div class="meta-box"><small>Candidate Username</small><strong>${candidate}</strong></div>
-        <div class="meta-box"><small>Date</small><strong>${completedDate}</strong></div>
-        <div class="meta-box"><small>Assessment Status</small><strong>${a.status}</strong></div>
-        <div class="meta-box"><small>Pass Threshold</small><strong>${passPercent}%</strong></div>
-      </div>
-      <div class="score-card">
-        <div class="score-item"><small>Score</small><strong>${score} / ${maxScore}</strong></div>
-        <div class="score-item"><small>Percentage</small><strong>${percent}%</strong></div>
-        <div class="score-item"><small>Result</small><span class="outcome">${passed ? "PASSED" : "NOT PASSED"}</span></div>
-      </div>
-    </div>
-    <div class="footer">
-      <span>1st Floor Brindhavanam Building, CC Road, Old Bus Stand, Salem 636001</span>
-      <span>https://genainetworks.in</span>
-    </div>
-  </div>
-  <script>window.onload = function() { setTimeout(function() { window.print(); }, 250); };</script>
-</body>
-</html>`;
-      const win = window.open("", "_blank", "width=900,height=720");
-      if (!win) return;
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
+    async function downloadReport() {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const margin = 16;
+      const cardW = pageW - margin * 2;
+
+      // Outer subtle border
+      doc.setFillColor(255, 255, 255);
+      doc.rect(0, 0, pageW, doc.internal.pageSize.getHeight(), "F");
+      doc.setDrawColor(226, 232, 240);
+      doc.setLineWidth(0.4);
+      doc.roundedRect(margin, 16, cardW, 200, 4, 4, "S");
+
+      // Corporate navy header banner
+      doc.setFillColor(15, 23, 42);
+      doc.roundedRect(margin, 16, cardW, 34, 4, 4, "F");
+      doc.rect(margin, 38, cardW, 12, "F");
+
+      // Blue accent stripe below header
+      doc.setFillColor(37, 99, 235);
+      doc.rect(margin, 50, cardW, 2.2, "F");
+
+      // Company logo
+      try {
+        const res = await fetch("/brand/favicon-180.png");
+        if (res.ok) {
+          const blob = await res.blob();
+          const dataUrl = await new Promise<string>(resolve => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.readAsDataURL(blob);
+          });
+          if (dataUrl) {
+            doc.addImage(dataUrl, "PNG", margin + 8, 22, 21, 21);
+          }
+        }
+      } catch {
+        // Proceed without logo if fetch fails
+      }
+
+      // Company title & tag
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("Neural Gen-AI Networks", margin + 34, 30);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(203, 213, 225);
+      doc.text("GoUp Assessment Platform  |  EduTech Division, Salem", margin + 34, 37);
+
+      doc.setDrawColor(96, 165, 250);
+      doc.setFillColor(30, 58, 138);
+      doc.roundedRect(pageW - margin - 42, 26, 34, 11, 5.5, 5.5, "FD");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.text("OFFICIAL RESULT", pageW - margin - 25, 33, { align: "center" });
+
+      // Assessment title
+      const title = String(a.test?.title ?? "Assessment");
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text(title, margin + 10, 68, { maxWidth: cardW - 20 });
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(100, 116, 139);
+      doc.text("Candidate Assessment Summary Report", margin + 10, 76);
+
+      // Meta info boxes (2x2)
+      const metaGap = 6;
+      const boxW = (cardW - 20 - metaGap) / 2;
+      const boxH = 20;
+      const meta = [
+        { label: "CANDIDATE USERNAME", value: candidate, x: margin + 10, y: 88 },
+        { label: "DATE", value: completedDate, x: margin + 10 + boxW + metaGap, y: 88 },
+        { label: "ASSESSMENT STATUS", value: String(a.status), x: margin + 10, y: 88 + boxH + 6 },
+        { label: "PASS THRESHOLD", value: `${passPercent}%`, x: margin + 10 + boxW + metaGap, y: 88 + boxH + 6 }
+      ];
+      for (const m of meta) {
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(m.x, m.y, boxW, boxH, 3, 3, "FD");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(m.label, m.x + 5, m.y + 7);
+        doc.setFontSize(12);
+        doc.setTextColor(15, 23, 42);
+        doc.text(m.value, m.x + 5, m.y + 15);
+      }
+
+      // 3-column score summary
+      const sumY = 144;
+      const sumH = 38;
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(margin + 10, sumY, cardW - 20, sumH, 4, 4, "FD");
+      const colW = (cardW - 20) / 3;
+
+      // Score
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text("SCORE", margin + 10 + colW * 0.5, sumY + 11, { align: "center" });
+      doc.setFontSize(20);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`${score} / ${maxScore}`, margin + 10 + colW * 0.5, sumY + 26, { align: "center" });
+
+      // Percentage
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text("PERCENTAGE", margin + 10 + colW * 1.5, sumY + 11, { align: "center" });
+      doc.setFontSize(20);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`${percent}%`, margin + 10 + colW * 1.5, sumY + 26, { align: "center" });
+
+      // Result pill
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text("RESULT", margin + 10 + colW * 2.5, sumY + 11, { align: "center" });
+      const rx = margin + 10 + colW * 2.5;
+      if (passed) {
+        doc.setFillColor(220, 252, 231);
+        doc.setTextColor(22, 101, 52);
+      } else {
+        doc.setFillColor(254, 226, 226);
+        doc.setTextColor(153, 27, 27);
+      }
+      doc.roundedRect(rx - 18, sumY + 16.5, 36, 11, 5.5, 5.5, "F");
+      doc.setFontSize(10);
+      doc.text(passed ? "PASSED" : "NOT PASSED", rx, sumY + 23.5, { align: "center" });
+
+      // Footer
+      doc.setDrawColor(226, 232, 240);
+      doc.line(margin, 198, pageW - margin, 198);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text("1st Floor Brindhavanam Building, CC Road, Old Bus Stand, Salem 636001", margin + 10, 207);
+      doc.setTextColor(37, 99, 235);
+      doc.text("https://genainetworks.in", pageW - margin - 10, 207, { align: "right" });
+
+      const safeName = candidate.replace(/[^a-zA-Z0-9_-]+/g, "_") || "Candidate";
+      doc.save(`${safeName}_Assessment_Result.pdf`);
     }
 
     return (
@@ -1229,7 +1302,7 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
 
             <div className="toolbar" style={{ justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
               {a.status === "COMPLETED" && (
-                <button type="button" onClick={downloadReport}>
+                <button type="button" onClick={() => void downloadReport()}>
                   Download Result (PDF)
                 </button>
               )}
