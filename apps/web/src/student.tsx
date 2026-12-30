@@ -1106,11 +1106,12 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
   const duration = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
 
   if (["COMPLETED", "TERMINATED", "RESET"].includes(a.status)) {
+    const isPending = a.status === "COMPLETED" && a.score === null;
     const score = Number(a.score ?? 0);
     const maxScore = Number(a.maxScore ?? 0);
-    const percent = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+    const percent = !isPending && maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
     const passPercent = Number(a.test?.passPercent ?? 60);
-    const passed = a.status === "COMPLETED" && maxScore > 0 && percent >= passPercent;
+    const passed = !isPending && a.status === "COMPLETED" && maxScore > 0 && percent >= passPercent;
     const candidate = loadSession()?.username || "Candidate";
     const completedDate = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
 
@@ -1220,33 +1221,36 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
       doc.text("SCORE", margin + 10 + colW * 0.5, sumY + 11, { align: "center" });
-      doc.setFontSize(20);
+      doc.setFontSize(isPending ? 15 : 20);
       doc.setTextColor(15, 23, 42);
-      doc.text(`${score} / ${maxScore}`, margin + 10 + colW * 0.5, sumY + 26, { align: "center" });
+      doc.text(isPending ? `Pending / ${maxScore}` : `${score} / ${maxScore}`, margin + 10 + colW * 0.5, sumY + 26, { align: "center" });
 
       // Percentage
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
       doc.text("PERCENTAGE", margin + 10 + colW * 1.5, sumY + 11, { align: "center" });
-      doc.setFontSize(20);
+      doc.setFontSize(isPending ? 15 : 20);
       doc.setTextColor(15, 23, 42);
-      doc.text(`${percent}%`, margin + 10 + colW * 1.5, sumY + 26, { align: "center" });
+      doc.text(isPending ? "Pending" : `${percent}%`, margin + 10 + colW * 1.5, sumY + 26, { align: "center" });
 
       // Result pill
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
       doc.text("RESULT", margin + 10 + colW * 2.5, sumY + 11, { align: "center" });
       const rx = margin + 10 + colW * 2.5;
-      if (passed) {
+      if (isPending) {
+        doc.setFillColor(254, 243, 199);
+        doc.setTextColor(146, 64, 14);
+      } else if (passed) {
         doc.setFillColor(220, 252, 231);
         doc.setTextColor(22, 101, 52);
       } else {
         doc.setFillColor(254, 226, 226);
         doc.setTextColor(153, 27, 27);
       }
-      doc.roundedRect(rx - 18, sumY + 16.5, 36, 11, 5.5, 5.5, "F");
-      doc.setFontSize(10);
-      doc.text(passed ? "PASSED" : "NOT PASSED", rx, sumY + 23.5, { align: "center" });
+      doc.roundedRect(rx - 20, sumY + 16.5, 40, 11, 5.5, 5.5, "F");
+      doc.setFontSize(9.5);
+      doc.text(isPending ? "UNDER REVIEW" : passed ? "PASSED" : "NOT PASSED", rx, sumY + 23.5, { align: "center" });
 
       // Footer
       doc.setDrawColor(226, 232, 240);
@@ -1287,15 +1291,27 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
               >
                 <div className="stat-card" style={{ textAlign: "center", padding: "18px 16px" }}>
                   <small>Score</small>
-                  <strong style={{ whiteSpace: "nowrap", fontSize: "1.6rem" }}>{score} / {maxScore}</strong>
+                  <strong style={{ whiteSpace: "nowrap", fontSize: isPending ? "1.25rem" : "1.6rem" }}>
+                    {isPending ? `Pending / ${maxScore}` : `${score} / ${maxScore}`}
+                  </strong>
                 </div>
                 <div className="stat-card" style={{ textAlign: "center", padding: "18px 16px" }}>
                   <small>Percentage</small>
-                  <strong style={{ whiteSpace: "nowrap", fontSize: "1.6rem" }}>{percent}%</strong>
+                  <strong style={{ whiteSpace: "nowrap", fontSize: isPending ? "1.25rem" : "1.6rem" }}>
+                    {isPending ? "Pending" : `${percent}%`}
+                  </strong>
                 </div>
                 <div className="stat-card" style={{ textAlign: "center", padding: "18px 16px" }}>
                   <small>Result</small>
-                  <strong style={{ whiteSpace: "nowrap", fontSize: "1.35rem", color: passed ? "#16a34a" : "#dc2626" }}>{passed ? "Passed" : "Not passed"}</strong>
+                  <strong
+                    style={{
+                      whiteSpace: "nowrap",
+                      fontSize: "1.25rem",
+                      color: isPending ? "#d97706" : passed ? "#16a34a" : "#dc2626"
+                    }}
+                  >
+                    {isPending ? "Under review" : passed ? "Passed" : "Not passed"}
+                  </strong>
                 </div>
               </div>
             )}
