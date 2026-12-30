@@ -323,13 +323,11 @@ async function nextUsername(studentName: string) {
   const letters = studentName.trim().split(/\s+/)[0]?.replace(/[^A-Za-z]/g, "") || "Student";
   const prefix = letters.charAt(0).toUpperCase() + letters.slice(1).toLowerCase();
   const existing = await db.studentProfile.findMany({
-    where: { registerNumber: { startsWith: prefix, mode: "insensitive" } },
     select: { registerNumber: true }
   });
   let max = 0;
-  const re = new RegExp(`^${prefix}(\\d+)$`, "i");
   for (const row of existing) {
-    const match = re.exec(row.registerNumber);
+    const match = /(\d+)$/.exec(row.registerNumber);
     if (match) max = Math.max(max, Number(match[1]));
   }
   return `${prefix}${String(max + 1).padStart(3, "0")}`;
