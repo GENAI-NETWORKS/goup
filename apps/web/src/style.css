@@ -2365,3 +2365,29 @@ button.secondary {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.22);
 }
+
+/* Clean spotlight interview item without outer rectangle outline */
+.spotlight-test {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 6px 0 0;
+  gap: 14px;
+}
+.spotlight-test-info {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.spotlight-test-info strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  background: linear-gradient(90deg, #e0f2fe 0%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
