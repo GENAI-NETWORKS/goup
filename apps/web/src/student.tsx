@@ -1201,10 +1201,28 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
             <p>{a.reason ?? a.status}</p>
 
             {a.status === "COMPLETED" && maxScore > 0 && (
-              <div className="stats-grid" style={{ width: "100%", maxWidth: 520, margin: "8px auto 14px" }}>
-                <div className="stat-card"><small>Score</small><strong>{score} / {maxScore}</strong></div>
-                <div className="stat-card"><small>Percentage</small><strong>{percent}%</strong></div>
-                <div className="stat-card"><small>Result</small><strong style={{ color: passed ? "#16a34a" : "#dc2626" }}>{passed ? "Passed" : "Not passed"}</strong></div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                  gap: 14,
+                  width: "100%",
+                  maxWidth: 560,
+                  margin: "12px auto 20px"
+                }}
+              >
+                <div className="stat-card" style={{ textAlign: "center", padding: "18px 16px" }}>
+                  <small>Score</small>
+                  <strong style={{ whiteSpace: "nowrap", fontSize: "1.6rem" }}>{score} / {maxScore}</strong>
+                </div>
+                <div className="stat-card" style={{ textAlign: "center", padding: "18px 16px" }}>
+                  <small>Percentage</small>
+                  <strong style={{ whiteSpace: "nowrap", fontSize: "1.6rem" }}>{percent}%</strong>
+                </div>
+                <div className="stat-card" style={{ textAlign: "center", padding: "18px 16px" }}>
+                  <small>Result</small>
+                  <strong style={{ whiteSpace: "nowrap", fontSize: "1.35rem", color: passed ? "#16a34a" : "#dc2626" }}>{passed ? "Passed" : "Not passed"}</strong>
+                </div>
               </div>
             )}
 
