@@ -274,7 +274,7 @@ export function QuestionStudio() {
                       style={{ minHeight: 34, padding: "4px 10px" }}
                     >
                       <option value="SINGLE">Multiple choice (A-D)</option>
-                      <option value="TEXT">English Communication (Written)</option>
+                      <option value="TEXT">English Communication (Audio + Written)</option>
                     </select>
                   </div>
                   {q.saved && <StatusChip tone="success">Saved</StatusChip>}

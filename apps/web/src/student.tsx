@@ -149,6 +149,96 @@ function WarningTriangle() {
   );
 }
 
+function AudioQuestionPlayer({ text }: { text: string }) {
+  const [speaking, setSpeaking] = useState(false);
+  const [plays, setPlays] = useState(0);
+
+  useEffect(() => {
+    return () => {
+      try { window.speechSynthesis?.cancel(); } catch {}
+    };
+  }, [text]);
+
+  function play() {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.94;
+      utter.pitch = 1;
+      utter.onstart = () => setSpeaking(true);
+      utter.onend = () => setSpeaking(false);
+      utter.onerror = () => setSpeaking(false);
+      setPlays(p => p + 1);
+      window.speechSynthesis.speak(utter);
+    } catch {
+      setSpeaking(false);
+    }
+  }
+
+  function stop() {
+    try { window.speechSynthesis?.cancel(); } catch {}
+    setSpeaking(false);
+  }
+
+  return (
+    <div
+      className="inset"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 14,
+        flexWrap: "wrap",
+        padding: "14px 16px",
+        marginBottom: 14,
+        background: "linear-gradient(135deg, rgba(37,99,235,0.08), rgba(124,58,237,0.08))",
+        borderColor: "rgba(99,102,241,0.3)"
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div
+          style={{
+            width: 42,
+            height: 42,
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            background: speaking ? "linear-gradient(135deg, #2563eb, #7c3aed)" : "var(--primary-soft)",
+            color: speaking ? "#fff" : "var(--primary)"
+          }}
+          aria-hidden="true"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M19 5a9 9 0 0 1 0 14" />
+          </svg>
+        </div>
+        <div>
+          <strong style={{ display: "block", fontSize: "0.95rem" }}>
+            {speaking ? "Playing audio question..." : "Listen to the audio question"}
+          </strong>
+          <small style={{ color: "var(--text-muted)" }}>
+            {plays === 0 ? "Click Play to hear the question, then write your answer below." : `Played ${plays} time${plays === 1 ? "" : "s"}.`}
+          </small>
+        </div>
+      </div>
+      <div className="toolbar" style={{ gap: 8 }}>
+        <button type="button" onClick={play}>
+          {speaking ? "Replay" : plays > 0 ? "Replay audio" : "Play audio"}
+        </button>
+        {speaking && (
+          <button type="button" className="secondary" onClick={stop}>
+            Stop
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function StudentShell({
   title,
   session,
@@ -1143,8 +1233,9 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
 
           {current.type === "TEXT" || current.type === "SPOKEN" ? (
             <div className="form" style={{ gap: 10 }}>
+              <AudioQuestionPlayer text={current.prompt} />
               <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", margin: 0 }}>
-                Write a clear, professional, well-structured response in English. Focus on clarity, tone, grammar, and practical action.
+                Listen carefully to the audio question above and write a clear, professional response in English.
               </p>
               <textarea
                 rows={7}
