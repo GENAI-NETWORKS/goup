@@ -867,6 +867,17 @@ function StudentHome({ dark, toggleDark }: { dark: boolean; toggleDark: () => vo
                     </div>
                     {a.attempts.some((x: any) => x.status === "TERMINATED") ? (
                       <div className="spotlight-pill danger"><WarningTriangle /> Terminated</div>
+                    ) : a.attempts.some((x: any) => x.status === "COMPLETED") ? (
+                      <button
+                        type="button"
+                        className="spotlight-cta"
+                        onClick={() => {
+                          const done = a.attempts.find((x: any) => x.status === "COMPLETED");
+                          if (done) nav(`/student/${done.id}`);
+                        }}
+                      >
+                        View result
+                      </button>
                     ) : a.attempts.some((x: any) => x.status === "ACTIVE" || x.status === "PREPARING") ? (
                       <button
                         type="button"
