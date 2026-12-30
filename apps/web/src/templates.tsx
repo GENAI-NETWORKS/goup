@@ -389,8 +389,16 @@ export function InterviewTemplates() {
               },
               {
                 key: "questions", label: "Questions",
-                sortValue: t => t.rules.reduce((n: number, r: any) => n + r.easy + r.medium + r.hard, 0),
-                render: t => <span className="tabular">{t.rules.reduce((n: number, r: any) => n + r.easy + r.medium + r.hard, 0)}</span>
+                sortValue: t => t.selectionMode === "PICKED"
+                  ? (t.pickedQuestions?.length ?? 0)
+                  : t.rules.reduce((n: number, r: any) => n + r.easy + r.medium + r.hard, 0),
+                render: t => (
+                  <span className="tabular">
+                    {t.selectionMode === "PICKED"
+                      ? (t.pickedQuestions?.length ?? 0)
+                      : t.rules.reduce((n: number, r: any) => n + r.easy + r.medium + r.hard, 0)}
+                  </span>
+                )
               },
               { key: "duration", label: "Duration", sortValue: t => t.durationMinutes, render: t => <span className="tabular">{t.durationMinutes} min</span> },
               { key: "status", label: "Status", sortValue: t => (t.published ? 1 : 0), render: t => <StatusChip tone={t.published ? "success" : "warning"}>{t.published ? "Published" : "Draft"}</StatusChip> },
