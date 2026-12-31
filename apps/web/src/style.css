@@ -2400,20 +2400,25 @@ button.secondary {
   color: transparent;
 }
 
-/* Clean white/black rounded-square style for spotlight CTA buttons */
-.spotlight-cta {
+/* Clean white/black rounded-square style for spotlight CTA and chat action buttons */
+.spotlight-cta,
+.visual-action-btn,
+.visual-whatsapp-btn {
   background: #ffffff !important;
   color: #111111 !important;
   border: 1px solid #e5e7eb !important;
   border-radius: 10px !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
   font-weight: 600 !important;
-  padding: 11px 24px !important;
+  padding: 10px 20px !important;
   letter-spacing: 0.005em;
 }
-.spotlight-cta:hover:not(:disabled) {
+.spotlight-cta:hover:not(:disabled),
+.visual-action-btn:hover:not(:disabled),
+.visual-whatsapp-btn:hover {
   background: #f3f4f6 !important;
   color: #000000 !important;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36) !important;
   transform: translateY(-1px);
+  filter: none;
 }
