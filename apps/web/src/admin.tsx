@@ -14,10 +14,30 @@ const NAV_ITEMS: { path: string; label: string; icon: IconName }[] = [
   { path: "studio", label: "Question studio", icon: "studio" },
   { path: "templates", label: "Interview templates", icon: "templates" },
   { path: "students", label: "Students", icon: "students" },
+  { path: "demo-bookings", label: "Demo bookings", icon: "templates" },
   { path: "results", label: "Results", icon: "results" },
   { path: "settings", label: "Proctoring", icon: "proctoring" },
   { path: "content", label: "Content editor", icon: "content" }
 ];
+
+function DemoBookingsView() {
+  const q = useQuery({ queryKey: ["demo-bookings"], queryFn: () => api<any[]>("/demo-bookings") });
+  return <div>
+    <div className="page-heading"><div><h1>Demo bookings</h1><p>Confirmed demo sessions submitted by students.</p></div></div>
+    <Panel title="Confirmed sessions">
+      {q.isLoading ? <Skeleton lines={4} /> : q.error ? <Notice error>{errorText(q.error)}</Notice> :
+        <DataTable rows={q.data ?? []} empty="No demo bookings yet." columns={[
+          { key: "name", label: "Name", render: r => r.name },
+          { key: "city", label: "City", render: r => r.city },
+          { key: "institution", label: "College / school", render: r => r.institution },
+          { key: "profile", label: "Profile", render: r => r.profile },
+          { key: "domain", label: "Domain", render: r => r.domain },
+          { key: "date", label: "Date", render: r => r.date },
+          { key: "time", label: "Time (IST)", render: r => r.time }
+        ]} />}
+    </Panel>
+  </div>;
+}
 
 function Dashboard() {
   const q = useQuery({ queryKey: ["dashboard"], queryFn: () => api<any>("/dashboard") });
@@ -722,6 +742,7 @@ export function Admin(_props: { dark: boolean; toggleDark: () => void }) {
           {section === "studio" && <QuestionStudio />}
           {section === "templates" && <InterviewTemplates />}
           {section === "students" && <StudentsView />}
+          {section === "demo-bookings" && <DemoBookingsView />}
           {section === "results" && <ResultsView />}
           {section === "settings" && <SettingsEditor />}
           {section === "content" && <ContentEditor />}

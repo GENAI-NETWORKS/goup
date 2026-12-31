@@ -1,3 +1,4 @@
+import { DemoBooking, type DemoDetails } from "./demo-booking";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -319,7 +320,7 @@ function StudentShell({
       <div className={`cmd-main${showWave ? " dark-footer" : ""}`}>
         <main className="cmd-content">{children}</main>
         <footer>
-          GoUp <span>·</span> <a href="https://genaitechnology.in">Gen-AI Tech | Global Technology Partner</a>
+          GoUp <span>·</span> <a href="https://genaitechnology.in" target="_blank" rel="noopener noreferrer">Gen-AI Tech | Global Technology Partner</a>
         </footer>
       </div>
     </div>
@@ -531,16 +532,16 @@ function ChatMessageBody({
     | { kind: "cards"; data: CardsData }
     | { kind: "fees"; data: FeesData }
     | { kind: "actions"; items: string[] }
-    | { kind: "whatsapp"; data: WhatsappData };
+    | { kind: "demo"; data: DemoDetails };
   const parts: Block[] = [];
-  const regex = /```(roadmap|cards|fees|actions|whatsapp)\s*([\s\S]*?)```/g;
+  const regex = /```(roadmap|cards|fees|actions|whatsapp|demo)\s*([\s\S]*?)```/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = regex.exec(content)) !== null) {
     if (match.index > lastIndex) {
       parts.push({ kind: "text", value: content.slice(lastIndex, match.index).trim() });
     }
-    const type = match[1] as "roadmap" | "cards" | "fees" | "actions" | "whatsapp";
+    const type = match[1] as "roadmap" | "cards" | "fees" | "actions" | "whatsapp" | "demo";
     try {
       const parsed = JSON.parse(match[2].trim()) as unknown;
       if (type === "roadmap" && Array.isArray((parsed as RoadmapData).steps) && (parsed as RoadmapData).steps.length > 0) {
@@ -563,7 +564,16 @@ function ChatMessageBody({
           .filter(Boolean);
         if (items.length > 0) parts.push({ kind: "actions", items });
       } else if (type === "whatsapp" && typeof (parsed as WhatsappData).message === "string") {
-        parts.push({ kind: "whatsapp", data: parsed as WhatsappData });
+        const message = (parsed as WhatsappData).message;
+        const domain = message.match(/(?:demo session|demo) for (.+?)(?: on |\.|$)/i)?.[1];
+        parts.push({ kind: "demo", data: { domain } });
+      } else if (type === "demo" && parsed && typeof parsed === "object") {
+        const d = parsed as DemoDetails;
+        parts.push({ kind: "demo", data: {
+          domain: typeof d.domain === "string" ? d.domain : "",
+          date: typeof d.date === "string" ? d.date : "",
+          time: typeof d.time === "string" ? d.time : ""
+        } });
       }
     } catch {
       parts.push({ kind: "text", value: match[0] });
@@ -580,17 +590,8 @@ function ChatMessageBody({
         p.kind === "roadmap" ? <RoadmapVisual key={i} data={p.data} />
           : p.kind === "cards" ? <CardsVisual key={i} data={p.data} />
             : p.kind === "fees" ? <FeesVisual key={i} data={p.data} />
-              : p.kind === "whatsapp" ? (
-                <div key={i} className="visual-actions-row">
-                  <a
-                    className="visual-whatsapp-btn"
-                    href={`https://wa.me/${(p.data.phone || "917200662508").replace(/\D/g, "")}?text=${encodeURIComponent(p.data.message)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {p.data.label || "Send Demo Details on WhatsApp"}
-                  </a>
-                </div>
+              : p.kind === "demo" ? (
+                <div key={i} className="visual-actions-row"><DemoBooking details={p.data} /></div>
               )
               : p.kind === "actions" ? (
                 showActions ? (
@@ -614,9 +615,23 @@ function CareerCounsellor({ candidateName }: { candidateName: string }) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const latestReplyRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, busy]);
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    if (busy) {
+      scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
+    } else if (latestReplyRef.current) {
+      const top = latestReplyRef.current.getBoundingClientRect().top
+        - scroller.getBoundingClientRect().top + scroller.scrollTop - 16;
+      scroller.scrollTo({
+        top: Math.max(0, top),
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+      });
+    }
+  }, [messages, busy]);
 
   async function send(text: string) {
     const trimmed = text.trim();
@@ -641,7 +656,7 @@ function CareerCounsellor({ candidateName }: { candidateName: string }) {
 
   return (
     <div className="gemini-chat">
-      <div className="gemini-chat-scroll">
+      <div className="gemini-chat-scroll" ref={scrollRef}>
         {messages.length === 0 ? (
           <div className="gemini-empty">
             <h1 className="gemini-hello">Hi, {candidateName}</h1>
@@ -657,7 +672,8 @@ function CareerCounsellor({ candidateName }: { candidateName: string }) {
         ) : (
           <div className="gemini-thread">
             {messages.map((m, i) => (
-              <div key={i} className={`gemini-msg ${m.role}`}>
+              <div key={i} className={`gemini-msg ${m.role}`}
+                ref={m.role === "assistant" && i === messages.length - 1 ? latestReplyRef : undefined}>
                 {m.role === "assistant" && (
                   <span className="gemini-spark" aria-hidden="true">
                     <Icon name="sparkles" size={16} />
@@ -685,7 +701,6 @@ function CareerCounsellor({ candidateName }: { candidateName: string }) {
                 </div>
               </div>
             )}
-            <div ref={endRef} />
           </div>
         )}
       </div>
@@ -710,7 +725,12 @@ function CareerCounsellor({ candidateName }: { candidateName: string }) {
 function StudentHome({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) {
   const nav = useNavigate(); const qc = useQueryClient();
   const [session, setSession] = useState<StudentSession | null>(loadSession);
-  const [tab, setTab] = useState<"interviews" | "counsellor">("interviews");
+  const [tab, setTab] = useState<"interviews" | "counsellor">(() =>
+    loadSession() && sessionStorage.getItem("goup-student-tab") === "counsellor" ? "counsellor" : "interviews"
+  );
+  useEffect(() => {
+    if (session) sessionStorage.setItem("goup-student-tab", tab);
+  }, [session, tab]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -741,6 +761,7 @@ function StudentHome({ dark, toggleDark }: { dark: boolean; toggleDark: () => vo
 
   function logout() {
     sessionStorage.removeItem("goup-student");
+    sessionStorage.removeItem("goup-student-tab");
     setSession(null); setUsername(""); setPassword(""); setError("");
   }
 
@@ -817,9 +838,10 @@ function StudentHome({ dark, toggleDark }: { dark: boolean; toggleDark: () => vo
       activeTab={tab}
       onTab={setTab}
     >
-      {tab === "counsellor" ? (
+      <div hidden={tab !== "counsellor"}>
         <CareerCounsellor candidateName={candidateName} />
-      ) : (
+      </div>
+      {tab === "interviews" && (
         <div className="spotlight-stage">
           <div className="spotlight-card">
             <div className="orbit-wrap" aria-hidden="true">
@@ -936,6 +958,7 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
     if (type === "DISCONNECTED") { endRef.current("Camera disconnected"); return; }
     void api(`/attempts/${id}/violations`, "POST", { type, snapshot }).then(r => {
       if (r.terminated) { ending.current = true; setWarning("Attempt terminated due to a proctoring violation."); void q.refetch(); }
+      else if (type === "GAZE") setWarning("Please look toward the screen. Sustained gaze changes are recorded for review.");
       else setWarning(`Warning: ${type.replace("_", " ").toLowerCase()}. Correct your position to continue.`);
     }).catch(e => setError(errorText(e)));
   });
@@ -1085,6 +1108,8 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
       !proctor.status.calibrated &&
       proctor.status.forward &&
       proctor.status.face === 1 &&
+      proctor.status.gazeAvailable &&
+      proctor.status.yoloReady &&
       proctor.status.bright
     ) {
       proctor.calibrate();
@@ -1095,6 +1120,8 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
     proctor.status.calibrated,
     proctor.status.forward,
     proctor.status.face,
+    proctor.status.gazeAvailable,
+    proctor.status.yoloReady,
     proctor.status.bright
   ]);
 
@@ -1113,157 +1140,12 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
     const passPercent = Number(a.test?.passPercent ?? 60);
     const passed = !isPending && a.status === "COMPLETED" && maxScore > 0 && percent >= passPercent;
     const candidate = loadSession()?.username || "Candidate";
-    const completedDate = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
 
     async function downloadReport() {
-      const { jsPDF } = await import("jspdf");
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const pageW = doc.internal.pageSize.getWidth();
-      const margin = 16;
-      const cardW = pageW - margin * 2;
-
-      // Outer subtle border
-      doc.setFillColor(255, 255, 255);
-      doc.rect(0, 0, pageW, doc.internal.pageSize.getHeight(), "F");
-      doc.setDrawColor(226, 232, 240);
-      doc.setLineWidth(0.4);
-      doc.roundedRect(margin, 16, cardW, 200, 4, 4, "S");
-
-      // Corporate navy header banner
-      doc.setFillColor(15, 23, 42);
-      doc.roundedRect(margin, 16, cardW, 34, 4, 4, "F");
-      doc.rect(margin, 38, cardW, 12, "F");
-
-      // Blue accent stripe below header
-      doc.setFillColor(37, 99, 235);
-      doc.rect(margin, 50, cardW, 2.2, "F");
-
-      // Company logo
-      try {
-        const res = await fetch("/brand/favicon-180.png");
-        if (res.ok) {
-          const blob = await res.blob();
-          const dataUrl = await new Promise<string>(resolve => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result || ""));
-            reader.readAsDataURL(blob);
-          });
-          if (dataUrl) {
-            doc.addImage(dataUrl, "PNG", margin + 8, 22, 21, 21);
-          }
-        }
-      } catch {
-        // Proceed without logo if fetch fails
-      }
-
-      // Company title & tag
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(16);
-      doc.text("Neural Gen-AI Networks", margin + 34, 30);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(203, 213, 225);
-      doc.text("GoUp Assessment Platform  |  EduTech Division, Salem", margin + 34, 37);
-
-      doc.setDrawColor(96, 165, 250);
-      doc.setFillColor(30, 58, 138);
-      doc.roundedRect(pageW - margin - 42, 26, 34, 11, 5.5, 5.5, "FD");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(7.5);
-      doc.text("OFFICIAL RESULT", pageW - margin - 25, 33, { align: "center" });
-
-      // Assessment title
-      const title = String(a.test?.title ?? "Assessment");
-      doc.setTextColor(15, 23, 42);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(18);
-      doc.text(title, margin + 10, 68, { maxWidth: cardW - 20 });
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(100, 116, 139);
-      doc.text("Candidate Assessment Summary Report", margin + 10, 76);
-
-      // Meta info boxes (2x2)
-      const metaGap = 6;
-      const boxW = (cardW - 20 - metaGap) / 2;
-      const boxH = 20;
-      const meta = [
-        { label: "CANDIDATE USERNAME", value: candidate, x: margin + 10, y: 88 },
-        { label: "DATE", value: completedDate, x: margin + 10 + boxW + metaGap, y: 88 },
-        { label: "ASSESSMENT STATUS", value: String(a.status), x: margin + 10, y: 88 + boxH + 6 },
-        { label: "PASS THRESHOLD", value: `${passPercent}%`, x: margin + 10 + boxW + metaGap, y: 88 + boxH + 6 }
-      ];
-      for (const m of meta) {
-        doc.setFillColor(248, 250, 252);
-        doc.setDrawColor(226, 232, 240);
-        doc.roundedRect(m.x, m.y, boxW, boxH, 3, 3, "FD");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(7.5);
-        doc.setTextColor(100, 116, 139);
-        doc.text(m.label, m.x + 5, m.y + 7);
-        doc.setFontSize(12);
-        doc.setTextColor(15, 23, 42);
-        doc.text(m.value, m.x + 5, m.y + 15);
-      }
-
-      // 3-column score summary
-      const sumY = 144;
-      const sumH = 38;
-      doc.setFillColor(248, 250, 252);
-      doc.setDrawColor(203, 213, 225);
-      doc.roundedRect(margin + 10, sumY, cardW - 20, sumH, 4, 4, "FD");
-      const colW = (cardW - 20) / 3;
-
-      // Score
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text("SCORE", margin + 10 + colW * 0.5, sumY + 11, { align: "center" });
-      doc.setFontSize(isPending ? 15 : 20);
-      doc.setTextColor(15, 23, 42);
-      doc.text(isPending ? `Pending / ${maxScore}` : `${score} / ${maxScore}`, margin + 10 + colW * 0.5, sumY + 26, { align: "center" });
-
-      // Percentage
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text("PERCENTAGE", margin + 10 + colW * 1.5, sumY + 11, { align: "center" });
-      doc.setFontSize(isPending ? 15 : 20);
-      doc.setTextColor(15, 23, 42);
-      doc.text(isPending ? "Pending" : `${percent}%`, margin + 10 + colW * 1.5, sumY + 26, { align: "center" });
-
-      // Result pill
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text("RESULT", margin + 10 + colW * 2.5, sumY + 11, { align: "center" });
-      const rx = margin + 10 + colW * 2.5;
-      if (isPending) {
-        doc.setFillColor(254, 243, 199);
-        doc.setTextColor(146, 64, 14);
-      } else if (passed) {
-        doc.setFillColor(220, 252, 231);
-        doc.setTextColor(22, 101, 52);
-      } else {
-        doc.setFillColor(254, 226, 226);
-        doc.setTextColor(153, 27, 27);
-      }
-      doc.roundedRect(rx - 20, sumY + 16.5, 40, 11, 5.5, 5.5, "F");
-      doc.setFontSize(9.5);
-      doc.text(isPending ? "UNDER REVIEW" : passed ? "PASSED" : "NOT PASSED", rx, sumY + 23.5, { align: "center" });
-
-      // Footer
-      doc.setDrawColor(226, 232, 240);
-      doc.line(margin, 198, pageW - margin, 198);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text("1st Floor Brindhavanam Building, CC Road, Old Bus Stand, Salem 636001", margin + 10, 207);
-      doc.setTextColor(37, 99, 235);
-      doc.text("https://genainetworks.in", pageW - margin - 10, 207, { align: "right" });
-
+      const { createAssessmentReport } = await import("./result-pdf");
+      const doc = await createAssessmentReport(a, candidate);
       const safeName = candidate.replace(/[^a-zA-Z0-9_-]+/g, "_") || "Candidate";
-      doc.save(`${safeName}_Assessment_Result.pdf`);
+      doc.save(safeName + "_Assessment_Result.pdf");
     }
 
     return (
@@ -1276,7 +1158,7 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
               <StatusChip tone={a.status === "COMPLETED" ? "success" : "danger"}>{a.status}</StatusChip>
             )}
             <h1>{a.status === "COMPLETED" ? "Assessment submitted" : "Assessment ended"}</h1>
-            <p>{a.reason ?? a.status}</p>
+            {a.status !== "COMPLETED" && a.reason && <p>{a.reason}</p>}
 
             {a.status === "COMPLETED" && maxScore > 0 && (
               <div
@@ -1316,14 +1198,19 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
               </div>
             )}
 
-            <div className="toolbar" style={{ justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
-              {a.status === "COMPLETED" && (
-                <button type="button" onClick={() => void downloadReport()}>
-                  Download Result (PDF)
+            <div className="result-actions">
+              {(a.status === "COMPLETED" || a.status === "TERMINATED") && (
+                <button type="button" className="result-glass-icon" aria-label="Download result PDF" title="Download result PDF" onClick={() => void downloadReport()}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M7 15H6a4 4 0 0 1-.5-8 6.5 6.5 0 0 1 12.4 1.4A3.5 3.5 0 0 1 20 15h-1" />
+                    <path d="M10 12h5l3 3v7h-8zM15 12v3h3M14 16v4m-2-2 2 2 2-2" />
+                  </svg>
                 </button>
               )}
-              <button type="button" className={a.status === "COMPLETED" ? "secondary" : ""} onClick={() => nav("/student")}>
-                Return to portal
+              <button type="button" className="result-glass-icon" aria-label="Return to portal" title="Return to portal" onClick={() => nav("/student")}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7" />
+                </svg>
               </button>
             </div>
           </div>
@@ -1394,6 +1281,7 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
             <div className="check-list">
               {[
                 ["Desktop Chrome or Edge", browser], ["Network connection", network], ["Camera and models", proctor.status.ready],
+                ["YOLO26 pose and object detection", proctor.status.yoloReady], ["Eye landmarks", proctor.status.gazeAvailable],
                 ["Microphone", proctor.status.mic], ["Lighting", proctor.status.bright], ["One forward-facing face", proctor.status.face === 1 && proctor.status.forward],
                 ["Forward position calibrated", proctor.status.calibrated]
               ].map(([label, ok]) => <div key={String(label)}><span>{label}</span><StatusChip tone={ok ? "success" : "neutral"}>{ok ? "Ready" : "Pending"}</StatusChip></div>)}
@@ -1511,6 +1399,9 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
                 {proctor.status.face === 1 && proctor.status.forward ? "Facing forward" : "Check position"}
               </StatusChip>
             </div>
+            <p style={{ marginTop: 8, fontSize: ".8rem" }}>
+              Eye direction {!proctor.status.gazeAvailable ? "unavailable" : proctor.status.gazeAway ? "away from baseline" : "near baseline"}
+            </p>
           </Panel>
           <Panel title="Question navigator">
             <div className="navigator">

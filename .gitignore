@@ -6,3 +6,4 @@ dist/
 .vercel/
 *.tsbuildinfo
 apps/web/public/vision/wasm/
+apps/web/public/vision/onnx/
