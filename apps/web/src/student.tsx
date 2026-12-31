@@ -165,9 +165,17 @@ function AudioQuestionPlayer({ text }: { text: string }) {
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
-      utter.rate = 0.94;
-      utter.pitch = 1;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred =
+        voices.find(v => /aria|jenny|sonia|natasha|neerja|heera|zira|samantha|karen|victoria|google uk english female|google us english/i.test(v.name) && /^en/i.test(v.lang)) ??
+        voices.find(v => /female|woman/i.test(v.name) && /^en/i.test(v.lang)) ??
+        voices.find(v => /^en-(us|gb|in)/i.test(v.lang)) ??
+        voices.find(v => /^en/i.test(v.lang));
+      if (preferred) utter.voice = preferred;
+      utter.lang = preferred?.lang || "en-US";
+      utter.rate = 0.96;
+      utter.pitch = 1.12;
+      utter.volume = 1;
       utter.onstart = () => setSpeaking(true);
       utter.onend = () => setSpeaking(false);
       utter.onerror = () => setSpeaking(false);
