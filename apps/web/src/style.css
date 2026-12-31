@@ -2151,12 +2151,7 @@ footer a { color: var(--primary); }
   z-index: 2;
   margin: 16px 0 16px 34px;
   height: calc(100vh - 32px);
-  border-radius: 20px;
-  border: 1px solid rgba(220, 235, 255, 0.26);
-  background: var(--liquid-card-background);
-  backdrop-filter: blur(2px) saturate(1.2);
-  -webkit-backdrop-filter: blur(2px) saturate(1.2);
-  box-shadow: var(--liquid-card-shadow);
+  border-radius: 28px;
 }
 .student-float-shell .cmd-sidebar nav a {
   color: rgba(255, 255, 255, 0.9);
@@ -2352,7 +2347,8 @@ footer a { color: var(--primary); }
     linear-gradient(145deg, rgba(36, 48, 65, 0.30), rgba(15, 20, 30, 0.24) 65%, rgba(38, 28, 55, 0.30));
   --liquid-card-shadow: 0 20px 48px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(180, 205, 255, 0.10);
 }
-.spotlight-card {
+.spotlight-card,
+.student-float-shell .cmd-sidebar {
   background: var(--liquid-card-background);
   -webkit-backdrop-filter: blur(2px) saturate(1.2);
   backdrop-filter: blur(2px) saturate(1.2);
