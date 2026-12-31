@@ -15,10 +15,17 @@ export function demoFallback(messages: ChatLine[]): string | null {
   if (last?.role === "user" && start < lines.length - 1 &&
       previous?.role === "assistant" && !previous.content.includes("preferred course or domain")) return null;
   const text = lines.slice(start).join(" ");
-  const domains = ["Full Stack Python", "Full Stack Java", "Full Stack R", "Full Stack Development", "Data Science", "Data Analyst", "Generative AI", "AI Agent Development", "Machine Learning", "Deep Learning", "Prompt Engineering", "Power BI", "AWS", "Microsoft Azure", "Cloud Computing", "DevOps", "Python", "Java", "LLM"];
+  const domains = ["Full Stack Python", "Full Stack Java", "Full Stack R", "Full Stack Development", "Data Science", "Data Analyst", "Generative AI", "AI Agent Development", "Machine Learning", "Deep Learning", "Prompt Engineering", "Power BI", "Cyber Security", "UI/UX Designing", "AWS", "Microsoft Azure", "Cloud Computing", "DevOps", "Python", "Java", "LLM", "SLM", "VLM", "GPT"];
   const domain = domains.find(d => text.toLowerCase().includes(d.toLowerCase()));
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(new Date());
   let date = text.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
+  if (!date && /\btoday\b/i.test(text)) {
+    date = today;
+  } else if (!date && /\btomorrow\b/i.test(text)) {
+    const base = new Date(today + "T00:00:00Z");
+    base.setUTCDate(base.getUTCDate() + 1);
+    date = base.toISOString().slice(0, 10);
+  }
   if (!date) {
     const days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     const day = days.findIndex(d => new RegExp("\\b" + d + "\\b", "i").test(text));
