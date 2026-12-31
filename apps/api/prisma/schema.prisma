@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
 }
 
 enum Role {
@@ -74,6 +74,19 @@ model StudentProfile {
   updatedAt      DateTime @updatedAt
 }
 
+model DemoBooking {
+  id          String   @id @default(uuid())
+  name        String
+  city        String
+  institution String
+  profile     String
+  domain      String
+  date        String
+  time        String
+  createdAt   DateTime @default(now())
+  @@index([createdAt])
+}
+
 model Domain {
   id        String           @id @default(uuid())
   name      String           @unique
@@ -90,9 +103,9 @@ model Question {
   domain      Domain         @relation(fields: [domainId], references: [id], onDelete: Restrict)
   type        QuestionType
   status      QuestionStatus @default(APPROVED)
-  prompt      String
-  modelAnswer String         @default("")
-  keywords    String[]
+  prompt      String         @db.LongText
+  modelAnswer String         @default("") @db.LongText
+  keywords    Json
   marks       Float
   difficulty  Difficulty
   topic       String
@@ -116,7 +129,7 @@ model Option {
 model Test {
   id                 String           @id @default(uuid())
   title              String
-  description        String           @default("")
+  description        String           @default("") @db.LongText
   version            Int              @default(1)
   parentId           String?
   selectionMode      SelectionMode    @default(RANDOM)
@@ -192,7 +205,7 @@ model Attempt {
   score          Float?
   maxScore       Float?
   overrideScore  Float?
-  overrideReason String?
+  overrideReason String?       @db.LongText
   questions      AttemptQuestion[]
   violations     Violation[]
   createdAt      DateTime      @default(now())
@@ -217,7 +230,7 @@ model Answer {
   attemptQuestion   AttemptQuestion @relation(fields: [attemptQuestionId], references: [id], onDelete: Cascade)
   response          Json
   score             Float?
-  feedback          String?
+  feedback          String?         @db.LongText
   manualReview      Boolean         @default(false)
   updatedAt         DateTime        @updatedAt
 }
@@ -227,7 +240,7 @@ model Violation {
   attemptId String
   attempt   Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
   type      String
-  snapshot  String?
+  snapshot  String?  @db.LongText
   createdAt DateTime @default(now())
   @@index([attemptId, createdAt])
 }
@@ -236,7 +249,7 @@ model ContentPage {
   id        String      @id @default(uuid())
   kind      ContentKind
   version   Int
-  body      String
+  body      String      @db.LongText
   createdAt DateTime    @default(now())
   @@unique([kind, version])
 }

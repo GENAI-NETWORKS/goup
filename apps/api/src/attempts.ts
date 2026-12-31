@@ -152,7 +152,7 @@ flow.post("/student/login", async (req, res) => {
     password: z.string().min(1)
   }).parse(req.body);
   const profile = await db.studentProfile.findFirst({
-    where: { registerNumber: { equals: username, mode: "insensitive" } },
+    where: { registerNumber: { equals: username } },
     include: { user: true }
   });
   if (!profile || profile.user.role !== "STUDENT" || !profile.password || profile.password !== password) {
@@ -210,7 +210,7 @@ flow.post("/attempts", async (req, res) => {
     for (const q of approved) {
       selected.push({
         sourceId: q.id, domainId: q.domainId, domain: q.domain.name, type: q.type, prompt: q.prompt,
-        modelAnswer: q.modelAnswer, keywords: q.keywords, marks: q.marks, topic: q.topic,
+        modelAnswer: q.modelAnswer, keywords: Array.isArray(q.keywords) ? (q.keywords as string[]) : [], marks: q.marks, topic: q.topic,
         options: q.options.map(o => ({ id: o.id, text: o.text, correct: o.correct }))
       });
     }
@@ -223,7 +223,7 @@ flow.post("/attempts", async (req, res) => {
         for (const q of (test.randomize ? shuffled(bank) : bank).slice(0, amount)) {
           selected.push({
             sourceId: q.id, domainId: rule.domainId, domain: rule.domain.name, type: q.type, prompt: q.prompt,
-            modelAnswer: q.modelAnswer, keywords: q.keywords, marks: q.marks, topic: q.topic,
+            modelAnswer: q.modelAnswer, keywords: Array.isArray(q.keywords) ? (q.keywords as string[]) : [], marks: q.marks, topic: q.topic,
             options: q.options.map(o => ({ id: o.id, text: o.text, correct: o.correct }))
           });
         }

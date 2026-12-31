@@ -110,7 +110,7 @@ async function createQuestion(input: z.infer<typeof questionInput>) {
 admin.post("/questions", async (req, res) => {
   const parsed = questionInput.parse(req.body);
   const duplicate = await db.question.findFirst({
-    where: { domainId: parsed.domainId, prompt: { equals: parsed.prompt, mode: "insensitive" } },
+    where: { domainId: parsed.domainId, prompt: { equals: parsed.prompt } },
     select: { id: true }
   });
   if (duplicate) throw new AppError(409, "A question with this prompt already exists in this domain.");
@@ -133,7 +133,7 @@ admin.post("/questions/:id/duplicate", async (req, res) => {
   const item = await db.question.create({
     data: {
       domainId: q.domainId, type: q.type, status: "DRAFT", prompt: `${q.prompt} (Copy)`,
-      modelAnswer: q.modelAnswer, keywords: q.keywords, marks: q.marks, difficulty: q.difficulty, topic: q.topic,
+      modelAnswer: q.modelAnswer, keywords: json(q.keywords ?? []), marks: q.marks, difficulty: q.difficulty, topic: q.topic,
       options: { create: q.options.map((o, position) => ({ text: o.text, correct: o.correct, position })) }
     },
     include: { options: { orderBy: { position: "asc" } }, domain: true }
@@ -522,7 +522,7 @@ admin.get("/questions/export", async (req, res) => {
   const rows = await db.question.findMany({ include: { domain: true, options: { orderBy: { position: "asc" } } } });
   const book = new ExcelJS.Workbook(); const sheet = book.addWorksheet("Questions");
   sheet.columns = ["domain", "type", "prompt", "modelAnswer", "keywords", "marks", "difficulty", "topic", "options"].map(key => ({ header: key, key, width: 24 }));
-  rows.forEach(q => sheet.addRow({ ...q, domain: q.domain.name, keywords: q.keywords.join("|"), options: JSON.stringify(q.options.map(o => ({ text: o.text, correct: o.correct }))) }));
+  rows.forEach(q => sheet.addRow({ ...q, domain: q.domain.name, keywords: Array.isArray(q.keywords) ? (q.keywords as string[]).join("|") : "", options: JSON.stringify(q.options.map(o => ({ text: o.text, correct: o.correct }))) }));
   const csv = req.query.format === "csv";
   res.setHeader("Content-Disposition", `attachment; filename="questions.${csv ? "csv" : "xlsx"}"`);
   res.type(csv ? "text/csv" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");

@@ -80,9 +80,9 @@ reports.get("/results", async (req, res) => {
   const search = String(req.query.search ?? "");
   const status = z.enum(["COMPLETED", "TERMINATED", "ACTIVE", "RESET"]).optional().catch(undefined).parse(req.query.status || undefined);
   res.json(await db.attempt.findMany({ where: { status: status ?? { in: ["COMPLETED", "TERMINATED", "ACTIVE", "RESET"] },
-    ...(search ? { OR: [{ user: { email: { contains: search, mode: "insensitive" } } },
-      { user: { profile: { name: { contains: search, mode: "insensitive" } } } },
-      { test: { title: { contains: search, mode: "insensitive" } } }] } : {}) },
+    ...(search ? { OR: [{ user: { email: { contains: search } } },
+      { user: { profile: { name: { contains: search } } } },
+      { test: { title: { contains: search } } }] } : {}) },
     include: { user: { include: { profile: true } }, test: true }, orderBy: { createdAt: "desc" } }));
 });
 reports.get("/results/:id", async (req, res) => {

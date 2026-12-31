@@ -12,11 +12,13 @@
     "test": "tsx --test src/*.test.ts"
   },
   "dependencies": {
+    "@prisma/adapter-mariadb": "^7.10.1",
     "@prisma/adapter-pg": "^7",
     "@prisma/client": "^7",
     "dotenv": "latest",
     "exceljs": "latest",
     "express": "^5",
+    "mysql2": "^3.24.4",
     "pdfkit": "latest",
     "pg": "latest",
     "prisma": "^7",
