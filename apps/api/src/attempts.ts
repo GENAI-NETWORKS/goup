@@ -227,38 +227,45 @@ flow.post("/student/chat", async (req, res) => {
       : `${basePrompt}\n\n${styleRules}`;
 
     if (provider === "gemini") {
-      const model = process.env.AI_MODEL && !process.env.AI_MODEL.startsWith("gpt-") && process.env.AI_MODEL !== "gemini-2.5-flash"
+      const configured = process.env.AI_MODEL && !process.env.AI_MODEL.startsWith("gpt-")
         ? process.env.AI_MODEL
-        : "gemini-3.5-flash-lite";
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        signal: AbortSignal.timeout(30000),
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents: messages.map(m => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.content }]
-          })),
-          generationConfig: { maxOutputTokens: 1024, temperature: 0.35 }
-        })
-      });
-      if (!response.ok) {
-        fallback();
-        return;
+        : "gemini-2.5-flash-lite";
+      const candidates = [...new Set([configured, "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-3.5-flash-lite"])];
+      for (const model of candidates) {
+        try {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            signal: AbortSignal.timeout(30000),
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemText }] },
+              contents: messages.map(m => ({
+                role: m.role === "assistant" ? "model" : "user",
+                parts: [{ text: m.content }]
+              })),
+              generationConfig: { maxOutputTokens: 1024, temperature: 0.35 }
+            })
+          });
+          if (!response.ok) {
+            console.warn(`Gemini ${model} failed with status ${response.status}`);
+            continue;
+          }
+          const rawJson = await response.json() as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+          const parts = rawJson.candidates?.[0]?.content?.parts ?? [];
+          const rawReply = parts
+            .filter(p => !p.thought && typeof p.text === "string")
+            .map(p => p.text)
+            .join("")
+            .trim();
+          if (rawReply) {
+            res.json({ reply: cleanReply(rawReply), model });
+            return;
+          }
+        } catch (err) {
+          console.warn(`Gemini ${model} error:`, err instanceof Error ? err.message : err);
+        }
       }
-      const rawJson = await response.json() as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
-      const parts = rawJson.candidates?.[0]?.content?.parts ?? [];
-      const rawReply = parts
-        .filter(p => !p.thought && typeof p.text === "string")
-        .map(p => p.text)
-        .join("")
-        .trim();
-      if (!rawReply) {
-        fallback();
-        return;
-      }
-      res.json({ reply: cleanReply(rawReply) });
+      fallback();
       return;
     }
 
