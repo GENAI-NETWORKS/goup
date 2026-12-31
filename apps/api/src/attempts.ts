@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "./db.js";
 import { AppError, choiceScore, getSettings, json, shuffled, validateRules } from "./core.js";
 import type { ResponseValue, Snapshot, TestSnapshot } from "./core.js";
-import { buildFallbackReply, getCounsellorPrompt } from "./counsellor-kb.js";
+import { ruleChatbotReply } from "./rule-chatbot.js";
 
 export const flow = Router();
 const responseSchema = z.object({ selected: z.array(z.string()).max(100).default([]), text: z.string().max(20000).default("") });
@@ -16,7 +16,10 @@ function publicAttempt(a: AttemptRow) {
   return {
     id: a.id, testId: a.testId, status: a.status, phase: a.phase, content: a.content, settings: a.settings,
     test: a.testSnapshot, startedAt: a.startedAt, deadline: a.deadline, questionStartedAt: a.questionStartedAt,
-    currentPosition: a.currentPosition, reason: a.reason, score: a.score, maxScore: a.maxScore,
+    currentPosition: a.currentPosition, reason: a.reason, score: a.score, maxScore: a.maxScore, endedAt: a.endedAt,
+    terminationEvidence: a.status === "TERMINATED" ? a.violations
+      .filter(v => v.type !== "GAZE").slice(-5)
+      .map(v => ({ type: v.type, createdAt: v.createdAt, snapshot: v.snapshot })) : [],
     questions: a.status === "ACTIVE" ? a.questions.map(q => {
       const s = q.snapshot as unknown as Snapshot;
       return {
@@ -158,125 +161,16 @@ flow.post("/student/login", async (req, res) => {
   res.json({ userId: profile.userId, username: profile.registerNumber });
 });
 flow.post("/student/chat", async (req, res) => {
-  const { messages, candidateName } = z.object({
+  const { messages } = z.object({
     candidateName: z.string().max(80).optional(),
     messages: z.array(z.object({
       role: z.enum(["user", "assistant"]),
-      content: z.string().trim().min(1).max(4000)
-    })).min(1).max(30)
+      content: z.string().max(4000)
+    })).min(1).max(50)
   }).parse(req.body);
 
-  const lastUserMessage = [...messages].reverse().find(m => m.role === "user")?.content || "";
-  const cleanReply = (text: string) =>
-    text
-      .replace(/^\s*[-–—]{1,}\s*$/gm, "")
-      .replace(/\s*[—–]\s*/g, ", ")
-      .replace(/\p{Extended_Pictographic}/gu, "")
-      .replace(/[ \t]{2,}/g, " ")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-  const fallback = () => res.json({ reply: cleanReply(buildFallbackReply(lastUserMessage, candidateName)), fallback: true });
-
-  const provider = process.env.AI_PROVIDER;
-  const apiKey = process.env.AI_API_KEY;
-  if (!apiKey || (provider !== "gemini" && provider !== "openai")) {
-    fallback();
-    return;
-  }
-
-  try {
-    const basePrompt = await getCounsellorPrompt();
-    const styleRules = [
-      "Formatting rule: Never use em-dashes (—), en-dashes (–), or Markdown horizontal rules (---) anywhere in your response. Never use any emojis anywhere in your response text or JSON blocks (do not include an \"icon\" field in cards).",
-      "Response style: Do NOT reduce or omit information. Give ALL complete, relevant details from the company knowledge base, and present them visually so they are easy to read using highlights (**bold** renders bright cyan), charts, cards, and buttons:",
-      "- Combine text + visual blocks freely: give the full syllabus/modules, projects, career roles, duration, certifications, batches, and career support whenever relevant.",
-      "- For courses, Nano Degrees, roadmaps, career paths, skills, or enrolling, include a fenced ```roadmap JSON block where the step durations SUM to the exact course duration (use \"unit\":\"weeks\" for 1-month courses summing to 4 weeks, and \"unit\":\"months\" for 2+ month courses):",
-      '  ```roadmap\n  {"title":"Suggested learning duration; depends on practice and prior experience.","unit":"months","steps":[{"label":"Basics","value":1},{"label":"Core","value":1},{"label":"Projects","value":1}],"sequence":["Basics","Core","APIs","Projects","Deployment"],"approach":"10% Concepts + 90% Hands-on Practical Training.","note":"Build at least 5 real-world projects and maintain a GitHub portfolio."}\n  ```',
-      "- For key highlights, projects, career roles, office hours, address, phone, batches, or certificates, include a fenced ```cards JSON block:",
-      '  ```cards\n  {"title":"Program Highlights","items":[{"icon":"🚀","label":"Projects","value":"5+ real-world industry projects"},{"icon":"🎓","label":"Certifications","value":"Completion + Skill Meter"},{"icon":"💼","label":"Career Support","value":"Weekly mock interviews & resume prep"}]}\n  ```',
-      "- ONLY when the student asks about fees, price, cost, or EMI, include a fenced ```fees JSON block:",
-      '  ```fees\n  {"title":"Course Fees & EMI","initial":"₹3,000","items":[{"course":"Full Stack Python","duration":"3 Months","fee":"₹15,000","emi":"₹4,000/mo"}]}\n  ```',
-      "- DEMO BOOKING FLOW: If the student asks to book a demo, visit, or schedule a meeting:",
-      "  1. If they have NOT given a preferred day/time yet, ask them for their preferred day, time (within Mon to Sat, 10:00 AM to 6:00 PM), and course interest.",
-      "  2. Once they give a preferred day/time, confirm the schedule and include a fenced ```whatsapp JSON block so they can send the message directly to the office IT Counsellor (7200662508):",
-      '  ```whatsapp\n  {"phone":"917200662508","label":"Confirm Demo on WhatsApp","message":"Hi IT Counsellor, I am <Name>. I would like to book a demo session for <Course> on <Day & Time>."}\n  ```',
-      "- Finish helpful replies with a fenced ```actions JSON array of 3 to 4 contextual follow-up buttons. Do NOT repeat the same buttons you already showed in earlier messages.",
-      "AUTHORITATIVE COMPANY DATA (always follow these exact values and double-check spelling on every line):",
-      "- Office Hours: Monday to Saturday, 10:00 AM to 6:00 PM (Sunday: Closed)",
-      "- Office Phone: 063798 20040 | IT Counsellor WhatsApp: 7200662508",
-      "- Address: 1st Floor Brindhavanam Building, CC Road, Dinakaran Paper Office Opp, Old Bus Stand, Salem, Tamil Nadu 636001",
-      "- Minimum initial enrollment payment: ₹3,000. EMI = (Total Fee - ₹3,000) / Duration in months.",
-      "- Exact Course Fees: Full Stack Python 3m ₹15,000 | Full Stack Java 4m ₹18,000 | Full Stack R 3m ₹15,000 | Full Stack Development 3m ₹14,000 | Machine Learning 1m ₹5,000 | Deep Learning 2m ₹12,000 | Data Science 4m ₹22,000 | Generative AI 3m ₹30,000 | Prompt Engineering 1m ₹4,000 | AI Agent Development 2m ₹15,000 | LLM 2m ₹15,000 | SLM 1m ₹8,000 | VLM 2m ₹12,000 | GPT 1m ₹7,000 | Data Analyst 2m ₹12,000 | AI-Integrated Power BI 1m ₹3,000 | AWS 2m ₹12,000 | Cloud Computing 2m ₹12,000 | Microsoft Azure 2m ₹12,000 | DevOps 3m ₹18,000 | Cyber Security 3m ₹18,000."
-    ].join("\n");
-    const systemText = candidateName
-      ? `${basePrompt}\n\n${styleRules}\n\nThe student's name is "${candidateName}". Greet and address them naturally by this name when appropriate.`
-      : `${basePrompt}\n\n${styleRules}`;
-
-    if (provider === "gemini") {
-      const model = process.env.AI_MODEL && !process.env.AI_MODEL.startsWith("gpt-") && process.env.AI_MODEL !== "gemini-2.5-flash"
-        ? process.env.AI_MODEL
-        : "gemini-3.5-flash-lite";
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        signal: AbortSignal.timeout(30000),
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents: messages.map(m => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.content }]
-          })),
-          generationConfig: { maxOutputTokens: 1024, temperature: 0.35 }
-        })
-      });
-      if (!response.ok) {
-        fallback();
-        return;
-      }
-      const rawJson = await response.json() as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
-      const parts = rawJson.candidates?.[0]?.content?.parts ?? [];
-      const rawReply = parts
-        .filter(p => !p.thought && typeof p.text === "string")
-        .map(p => p.text)
-        .join("")
-        .trim();
-      if (!rawReply) {
-        fallback();
-        return;
-      }
-      const reply = cleanReply(rawReply);
-      res.json({ reply });
-      return;
-    }
-
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      signal: AbortSignal.timeout(30000),
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.AI_MODEL || "gpt-4o-mini",
-        max_tokens: 1024,
-        messages: [
-          { role: "system", content: systemText },
-          ...messages.map(m => ({ role: m.role, content: m.content }))
-        ]
-      })
-    });
-    if (!response.ok) {
-      fallback();
-      return;
-    }
-    const rawJson = await response.json() as { choices?: { message?: { content?: string } }[] };
-    const rawReply = rawJson.choices?.[0]?.message?.content?.trim();
-    if (!rawReply) {
-      fallback();
-      return;
-    }
-    const reply = cleanReply(rawReply);
-    res.json({ reply });
-  } catch {
-    fallback();
-  }
+  const { reply, lastCourseId } = ruleChatbotReply(messages);
+  res.json({ reply, lastCourseId, mode: "rule-based" });
 });
 flow.get("/assignments", async (req, res) => {
   const userId = z.string().min(1).parse(req.query.userId);
@@ -415,14 +309,15 @@ flow.post("/attempts/:id/heartbeat", async (req, res) => {
 flow.post("/attempts/:id/violations", async (req, res) => {
   const a = await ensureActive(req.params.id);
   const { type, snapshot } = z.object({
-    type: z.enum(["HEAD", "NO_FACE", "MULTIPLE", "PHONE", "CAMERA"]),
+    type: z.enum(["HEAD", "GAZE", "NO_FACE", "MULTIPLE", "PHONE", "CAMERA"]),
     snapshot: z.string().max(500000).optional()
   }).parse(req.body);
   await db.violation.create({ data: { attemptId: a.id, type, snapshot } });
-  const count = await db.violation.count({ where: { attemptId: a.id } });
+  const count = await db.violation.count({ where: { attemptId: a.id, type: { not: "GAZE" } } });
   const settings = a.settings as unknown as { warningLimit: number };
-  if (count > settings.warningLimit) await finishAttempt(a.id, "Proctoring violation", true);
-  res.json({ count, terminated: count > settings.warningLimit });
+  const terminated = type !== "GAZE" && count > settings.warningLimit;
+  if (terminated) await finishAttempt(a.id, "Proctoring violation", true);
+  res.json({ count, terminated });
 });
 flow.post("/attempts/:id/submit", async (req, res) => {
   const { reason, pending } = z.object({

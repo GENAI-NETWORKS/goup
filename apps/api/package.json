@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').copyFileSync('src/chatbot_data.json','dist/chatbot_data.json')\"",
     "start": "node dist/index.js",
     "generate": "prisma generate",
     "migrate": "prisma migrate deploy",

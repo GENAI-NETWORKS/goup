@@ -1,0 +1,541 @@
+{
+  "fallback": "Sorry, I didn't get that. You can ask about: courses, fees, EMI, duration, batch timings, certificates, projects, mentors, job support, demo, registration or office location. For anything else, our team will help. Visit us at 1st Floor Brindhavanam building, CC Road, Dinakaran Paper Office Opp, Old Stand, Salem (near Gandhi Statue, Salem Old Bus Stand, opposite the Dinakaran Newspaper Office). Website: https://genainetworks.in",
+  "courses": [
+    {
+      "id": 1,
+      "name": "Full Stack Python",
+      "aliases": ["full stack python", "python full stack", "python"],
+      "duration": "3 month(s)",
+      "fee": 15000,
+      "emi": "3 × ₹4,000",
+      "details": "Course objective: Develop the practical programming and application development skills required to build complete software applications using Python.\n\nSuitable for:\n- Programming beginners.\n- College students.\n- Freshers.\n- Aspiring software developers.\n- Career switchers.\n\nLearning roadmap:\n- Python fundamentals.\n- Variables, operators and data types.\n- Conditional statements and loops.\n- Functions and modules.\n- Object-oriented programming.\n- Exception handling.\n- Data structures.\n- HTML, CSS and JavaScript.\n- SQL and database management.\n- Django or FastAPI.\n- REST API development.\n- Database integration.\n- Application authentication.\n- Git and GitHub.\n- Testing and deployment.\n\nProject examples:\n1. Employee management system.\n2. Inventory management application.\n3. E-commerce application.\n4. Customer relationship management system.\n5. Business management portal.\n\nPotential career roles: Python Developer, Backend Developer, Full Stack Developer, Software Developer."
+    },
+    {
+      "id": 2,
+      "name": "Full Stack Java",
+      "aliases": ["full stack java", "java full stack", "java"],
+      "duration": "4 month(s)",
+      "fee": 18000,
+      "emi": "4 × ₹3,750",
+      "details": "Learning roadmap:\n- Java programming fundamentals.\n- Conditional statements and loops.\n- Arrays and collections.\n- Object-oriented programming.\n- Exception handling.\n- Multithreading.\n- JDBC.\n- SQL database integration.\n- HTML, CSS and JavaScript.\n- Spring Framework.\n- Spring Boot.\n- REST APIs.\n- Application authentication.\n- Version control.\n- Testing and deployment.\n\nProject examples: Banking simulation application, employee management portal, student management system, order management application and e-commerce backend.\n\nPotential career roles: Java Developer, Backend Developer, Full Stack Java Developer, Software Engineer."
+    },
+    {
+      "id": 3,
+      "name": "Full Stack R",
+      "aliases": ["full stack r", "r programming", "r language"],
+      "duration": "3 month(s)",
+      "fee": 15000,
+      "emi": "3 × ₹4,000",
+      "details": "Learning roadmap:\n- R programming fundamentals.\n- Data structures.\n- Statistical programming.\n- Data cleaning.\n- Data manipulation.\n- Database integration.\n- Exploratory data analysis.\n- Statistical modelling.\n- Data visualization.\n- R Shiny.\n- Interactive application development.\n- Analytical dashboard deployment.\n\nProject examples: Business analytics dashboard, customer segmentation analysis, sales forecasting application, statistical reporting tool and interactive financial analysis dashboard.\n\nPotential career roles: R Developer, Statistical Analyst, Data Analyst, Research Analyst."
+    },
+    {
+      "id": 4,
+      "name": "Full Stack Development",
+      "aliases": ["full stack development", "full stack developer", "full stack", "web development", "mern"],
+      "duration": "3 month(s)",
+      "fee": 14000,
+      "emi": "3 instalments, approx. ₹3,667 each",
+      "details": "Learning roadmap:\n- Web development fundamentals.\n- HTML.\n- CSS.\n- Responsive web designing.\n- JavaScript.\n- React.\n- Node.js.\n- Express.js.\n- SQL and NoSQL databases.\n- REST API development.\n- User authentication.\n- Frontend and backend integration.\n- Git and GitHub.\n- Testing.\n- Website and application deployment.\n\nProject examples: E-commerce website, job portal, CRM application, booking platform and business administration dashboard.\n\nPotential career roles: Frontend Developer, Backend Developer, Web Developer, Full Stack Developer."
+    },
+    {
+      "id": 5,
+      "name": "Machine Learning",
+      "aliases": ["machine learning", "ml"],
+      "duration": "1 month(s)",
+      "fee": 5000,
+      "emi": "1 × ₹2,000",
+      "details": "Learning roadmap:\n- Artificial intelligence and Machine Learning fundamentals.\n- Python fundamentals for ML.\n- Understanding datasets.\n- Data preprocessing.\n- Feature engineering.\n- Supervised learning.\n- Unsupervised learning.\n- Linear regression.\n- Logistic regression.\n- Decision trees.\n- Random forest.\n- Support vector machines.\n- K-means clustering.\n- Model training.\n- Model evaluation.\n- Hyperparameter tuning.\n- Model optimization.\n- Deployment fundamentals.\n\nProject examples:\n1. IT support ticket classification.\n2. Employee attrition prediction.\n3. Customer churn prediction.\n4. Sales forecasting.\n5. Customer segmentation.\n\nPotential career roles: Junior ML Engineer, AI Developer, Data Science Intern, ML Application Developer."
+    },
+    {
+      "id": 6,
+      "name": "Deep Learning",
+      "aliases": ["deep learning"],
+      "duration": "2 month(s)",
+      "fee": 12000,
+      "emi": "2 × ₹4,500",
+      "details": "Learning roadmap:\n- Neural network fundamentals.\n- Activation functions.\n- Forward propagation.\n- Backpropagation.\n- Artificial neural networks.\n- Convolutional neural networks.\n- Recurrent neural networks.\n- LSTM.\n- Transfer learning.\n- TensorFlow or PyTorch.\n- Computer vision.\n- Sequence modelling.\n- Model evaluation and optimization.\n- Deep learning application deployment.\n\nProject examples: Image classification, object recognition, defect detection, sentiment analysis and image-based document classification.\n\nPotential career roles: Deep Learning Developer, AI Engineer, Computer Vision Engineer."
+    },
+    {
+      "id": 7,
+      "name": "Data Science",
+      "aliases": ["data science", "data scientist"],
+      "duration": "4 month(s)",
+      "fee": 22000,
+      "emi": "4 × ₹4,750",
+      "details": "Learning roadmap:\n- Python.\n- Statistics.\n- Probability fundamentals.\n- SQL.\n- NumPy.\n- Pandas.\n- Data cleaning.\n- Exploratory data analysis.\n- Data visualization.\n- Feature engineering.\n- Machine Learning.\n- Predictive analytics.\n- Model evaluation.\n- Business intelligence.\n- Data storytelling.\n- Data science project deployment.\n\nProject examples: Customer behaviour analysis, business sales forecasting, predictive maintenance, employee performance analysis and retail demand prediction.\n\nPotential career roles: Data Scientist, Data Analyst, Business Analyst, Junior ML Engineer."
+    },
+    {
+      "id": 8,
+      "name": "Generative AI",
+      "aliases": ["generative ai", "gen ai", "genai"],
+      "duration": "3 month(s)",
+      "fee": 30000,
+      "emi": "3 × ₹9,000",
+      "details": "Learning roadmap:\n- AI and Generative AI fundamentals.\n- ChatGPT, Claude and Gemini.\n- Prompt engineering.\n- Python programming fundamentals.\n- AI API integrations.\n- Large Language Models.\n- Tokenization.\n- Embeddings.\n- Vector databases.\n- Retrieval-Augmented Generation (RAG).\n- AI agents.\n- Tool calling.\n- AI workflow automation.\n- FastAPI.\n- Model evaluation.\n- AI application testing.\n- AI application deployment.\n\nProject examples:\n1. AI customer support chatbot.\n2. Company document intelligence assistant.\n3. AI resume analysis application.\n4. Business workflow automation agent.\n5. AI-powered knowledge retrieval system.\n\nPotential career roles: Generative AI Developer, AI Application Developer, LLM Application Engineer, AI Automation Developer."
+    },
+    {
+      "id": 9,
+      "name": "Prompt Engineering",
+      "aliases": ["prompt engineering", "prompt"],
+      "duration": "1 month(s)",
+      "fee": 4000,
+      "emi": "1 × ₹1,000",
+      "details": "Learning roadmap:\n- AI assistant fundamentals.\n- Prompt structure.\n- Zero-shot prompting.\n- Few-shot prompting.\n- Context-based prompting.\n- Role-based prompting.\n- Structured output generation.\n- Prompt templates.\n- Multimodal prompting.\n- Prompt evaluation.\n- Prompt optimization.\n- Business process automation.\n- Advanced AI assistant workflows.\n\nProject examples: Business document automation, customer service prompt system, content generation workflow, data analysis assistant and professional communication assistant.\n\nPotential applications: Business automation, AI productivity, AI application development and professional workflow optimization."
+    },
+    {
+      "id": 10,
+      "name": "AI Agent Development",
+      "aliases": ["ai agent development", "ai agents", "ai agent", "agentic ai", "agentic"],
+      "duration": "2 month(s)",
+      "fee": 15000,
+      "emi": "2 × ₹6,000",
+      "details": "Learning roadmap:\n- AI agent fundamentals.\n- Agentic AI.\n- AI model integration.\n- Tool calling.\n- APIs.\n- Workflow automation.\n- Agent memory.\n- Knowledge retrieval.\n- RAG integration.\n- Task planning.\n- Multi-agent systems.\n- Voice assistant development.\n- Agent testing.\n- Human handoff.\n- Agent security.\n- Deployment.\n\nProject examples:\n1. Intelligent AI voice calling agent.\n2. AI customer support agent.\n3. Automated recruitment assistant.\n4. AI business enquiry assistant.\n5. AI workflow automation agent.\n\nPotential career roles: AI Agent Developer, AI Automation Engineer, Agentic AI Developer."
+    },
+    {
+      "id": 11,
+      "name": "Large Language Models (LLM)",
+      "aliases": ["large language models", "large language model", "llm"],
+      "duration": "2 month(s)",
+      "fee": 15000,
+      "emi": "2 × ₹6,000",
+      "details": "Learning roadmap:\n- Language model fundamentals.\n- Natural language processing.\n- Tokenization.\n- Embeddings.\n- Transformer architecture.\n- Attention mechanisms.\n- LLM APIs.\n- Vector databases.\n- RAG systems.\n- Fine-tuning fundamentals.\n- LLM evaluation.\n- Model optimization.\n- LLM application deployment.\n\nProject examples: Document Q&A system, enterprise knowledge assistant, LLM-powered search application, domain-specific chatbot and intelligent text processing system.\n\nPotential career roles: LLM Application Developer, AI Engineer, NLP Developer."
+    },
+    {
+      "id": 12,
+      "name": "Small Language Models (SLM)",
+      "aliases": ["small language models", "small language model", "slm"],
+      "duration": "1 month(s)",
+      "fee": 8000,
+      "emi": "1 × ₹5,000",
+      "details": "Learning roadmap:\n- Language model fundamentals.\n- Small Language Model architecture.\n- Lightweight model selection.\n- Local model execution.\n- Efficient inference.\n- Model quantization.\n- Model optimization.\n- Domain-specific applications.\n- On-device AI fundamentals.\n- Model evaluation and deployment.\n\nProject examples: Local document assistant, lightweight chatbot, offline FAQ assistant, domain-specific text classifier and optimized AI application."
+    },
+    {
+      "id": 13,
+      "name": "Vision Language Models (VLM)",
+      "aliases": ["vision language models", "vision language model", "vlm"],
+      "duration": "2 month(s)",
+      "fee": 12000,
+      "emi": "2 × ₹4,500",
+      "details": "Learning roadmap:\n- Computer vision fundamentals.\n- Language model fundamentals.\n- Multimodal AI.\n- Image understanding.\n- Image-to-text applications.\n- Visual question answering.\n- Image embeddings.\n- Document intelligence.\n- Multimodal model integration.\n- Visual reasoning applications.\n- Model evaluation.\n- Application deployment.\n\nProject examples: Invoice intelligence, visual product recognition, image-based question answering, document understanding assistant and visual inspection application."
+    },
+    {
+      "id": 14,
+      "name": "GPT",
+      "aliases": ["gpt"],
+      "duration": "1 month(s)",
+      "fee": 7000,
+      "emi": "1 × ₹4,000",
+      "details": "Learning roadmap:\n- GPT fundamentals.\n- Generative Pre-trained Transformer concepts.\n- Prompt engineering.\n- GPT API integration.\n- Structured output generation.\n- Customized AI assistants.\n- Tool calling.\n- Knowledge integration.\n- Workflow automation.\n- Business application development.\n- GPT application testing and deployment.\n\nProject examples: AI email assistant, GPT business chatbot, resume assistant, automated report generator and customized company knowledge assistant."
+    },
+    {
+      "id": 15,
+      "name": "Data Analyst",
+      "aliases": ["data analyst", "data analytics", "data analysis"],
+      "duration": "2 month(s)",
+      "fee": 12000,
+      "emi": "2 × ₹4,500",
+      "details": "Learning roadmap:\n- Data analytics fundamentals.\n- Microsoft Excel.\n- Advanced Excel.\n- Data cleaning.\n- Excel functions and formulas.\n- Pivot tables.\n- SQL fundamentals.\n- Advanced SQL queries.\n- Python.\n- Pandas.\n- NumPy.\n- Exploratory data analysis.\n- Power BI.\n- Business KPIs.\n- Data visualization.\n- Dashboard development.\n- Corporate reporting.\n- AI-assisted analytics.\n\nProject examples:\n1. Retail sales performance dashboard.\n2. Employee performance analysis.\n3. Financial performance dashboard.\n4. Customer behaviour analysis.\n5. Inventory management analysis.\n\nPotential career roles: Data Analyst, BI Analyst, Reporting Analyst, MIS Executive, Junior Business Analyst."
+    },
+    {
+      "id": 16,
+      "name": "AI-Integrated Power BI",
+      "aliases": ["power bi", "powerbi"],
+      "duration": "1 month(s)",
+      "fee": 3000,
+      "emi": "Fully paid",
+      "details": "Learning roadmap:\n- Power BI fundamentals.\n- Importing data.\n- Power Query.\n- Data transformation.\n- Data cleaning.\n- Data modelling.\n- Table relationships.\n- Star schema.\n- DAX fundamentals.\n- Advanced DAX.\n- Business KPIs.\n- Data visualization.\n- Interactive dashboards.\n- Drill-through and filtering.\n- Data storytelling.\n- AI-assisted data analysis.\n- Report publishing fundamentals.\n\nProject examples: Sales dashboard, HR analytics dashboard, financial dashboard, inventory monitoring dashboard and business executive dashboard.\n\nPotential career roles: Power BI Developer, BI Analyst, Reporting Analyst."
+    },
+    {
+      "id": 17,
+      "name": "AWS",
+      "aliases": ["aws", "amazon web services"],
+      "duration": "2 month(s)",
+      "fee": 12000,
+      "emi": "2 × ₹4,500",
+      "details": "Learning roadmap:\n- Cloud computing fundamentals.\n- AWS architecture.\n- IAM.\n- EC2.\n- S3.\n- VPC.\n- RDS.\n- Lambda.\n- Load balancing.\n- Auto-scaling.\n- Cloud monitoring.\n- Security fundamentals.\n- AWS application deployment.\n- Cloud cost-management fundamentals.\n\nProject examples: Cloud website hosting, secure cloud storage, database deployment, serverless application and scalable web application.\n\nPotential career roles: AWS Cloud Associate, Cloud Engineer, Cloud Support Engineer."
+    },
+    {
+      "id": 18,
+      "name": "Cloud Computing",
+      "aliases": ["cloud computing", "cloud"],
+      "duration": "2 month(s)",
+      "fee": 12000,
+      "emi": "2 × ₹4,500",
+      "details": "Learning roadmap:\n- Cloud fundamentals.\n- Cloud service models.\n- Cloud deployment models.\n- Virtualization.\n- Cloud networking.\n- Cloud storage.\n- Virtual machines.\n- Containers.\n- Cloud architecture.\n- Cloud security.\n- Monitoring.\n- Backup and recovery.\n- Application deployment.\n\nProject examples: Virtual server setup, cloud storage system, application hosting, cloud backup solution and cloud infrastructure monitoring.\n\nPotential career roles: Cloud Engineer, Infrastructure Engineer, Cloud Support Engineer."
+    },
+    {
+      "id": 19,
+      "name": "Microsoft Azure",
+      "aliases": ["microsoft azure", "azure"],
+      "duration": "2 month(s)",
+      "fee": 12000,
+      "emi": "2 × ₹4,500",
+      "details": "Learning roadmap:\n- Azure cloud fundamentals.\n- Azure Virtual Machines.\n- Azure Storage.\n- Azure networking.\n- Identity and access management.\n- Azure databases.\n- Azure App Service.\n- Azure Functions.\n- Monitoring.\n- Cloud security.\n- Application deployment.\n\nProject examples: Azure-hosted website, cloud database application, serverless workflow, secure virtual network and cloud monitoring dashboard.\n\nPotential career roles: Azure Cloud Engineer, Azure Administrator, Cloud Support Engineer."
+    },
+    {
+      "id": 20,
+      "name": "DevOps",
+      "aliases": ["devops", "dev ops"],
+      "duration": "3 month(s)",
+      "fee": 18000,
+      "emi": "3 × ₹5,000",
+      "details": "Learning roadmap:\n- Linux fundamentals.\n- Networking fundamentals.\n- Git and GitHub.\n- DevOps lifecycle.\n- Docker.\n- Containerization.\n- Kubernetes fundamentals.\n- Jenkins.\n- CI/CD pipelines.\n- Infrastructure automation.\n- Configuration management.\n- Monitoring.\n- Logging.\n- Cloud deployment.\n- Application delivery automation.\n\nProject examples: Automated CI/CD pipeline, Dockerized application, Kubernetes deployment, automated cloud deployment and infrastructure monitoring system.\n\nPotential career roles: DevOps Engineer, Cloud DevOps Associate, Infrastructure Engineer, Build and Release Engineer."
+    },
+    {
+      "id": 21,
+      "name": "Cyber Security",
+      "aliases": ["cyber security", "cybersecurity", "ethical hacking"],
+      "duration": "3 month(s)",
+      "fee": 18000,
+      "emi": "3 × ₹5,000",
+      "details": "Learning roadmap:\n- Cybersecurity fundamentals.\n- Computer networking.\n- Linux fundamentals.\n- Information security.\n- Encryption fundamentals.\n- Network security.\n- Web application security.\n- Ethical hacking fundamentals.\n- Authorized vulnerability assessment.\n- Authorized penetration testing.\n- Security monitoring.\n- Threat detection.\n- Incident response.\n- Security reporting.\n- Defensive security practices.\n\nProject examples: Security monitoring dashboard, authorized vulnerability assessment report, simulated incident response, secure web application assessment and network security analysis.\n\nPotential career roles: Cyber Security Analyst, SOC Analyst, Security Intern, Junior Security Engineer.\n\nAll cybersecurity practical activities must be conducted through authorized, controlled training environments."
+    },
+    {
+      "id": 22,
+      "name": "UI/UX Designing",
+      "aliases": ["ui ux designing", "ui ux", "ui/ux", "uiux", "ux design", "ui design", "figma"],
+      "duration": "2 month(s)",
+      "fee": 10000,
+      "emi": "2 × ₹3,500",
+      "details": "Learning roadmap:\n- Design fundamentals.\n- Colour theory.\n- Typography.\n- Layout principles.\n- User interface design.\n- User experience design.\n- User research.\n- User personas.\n- User journey mapping.\n- Information architecture.\n- Wireframing.\n- Figma.\n- Prototyping.\n- Responsive design.\n- Design systems.\n- Usability testing.\n- Portfolio development.\n\nProject examples: E-commerce application interface, banking application interface, business website design, CRM dashboard redesign and mobile application prototype.\n\nPotential career roles: UI Designer, UX Designer, Product Designer, Web Designer."
+    }
+  ],
+  "intents": [
+    {
+      "id": "greeting",
+      "priority": 0,
+      "keywords": ["hi", "hello", "hey", "hai", "vanakkam", "good morning", "good evening", "good afternoon"],
+      "answer": "Hello! I'm the AI career guidance assistant from Neural Gen-AI Networks, Salem. Ask me about courses, fees, EMI, batches, certificates or career support. Are you currently studying, or have you completed your degree?"
+    },
+    {
+      "id": "bot",
+      "priority": 3,
+      "keywords": ["are you human", "are you a bot", "are you real", "who are you"],
+      "answer": "I'm an AI Career Guidance and Enrollment Assistant (a chatbot) representing Neural Gen-AI Networks."
+    },
+    {
+      "id": "about",
+      "priority": 0,
+      "keywords": ["about", "company", "neural", "edutech", "what do you do"],
+      "answer": "Neural Gen-AI Networks (EduTech division) is an IT education and corporate training company in Salem, Tamil Nadu. Our primary objective is to bridge the gap between academic education and corporate IT requirements by helping students develop practical skills, professional confidence and job readiness. Neural Gen-AI Networks does not focus only on teaching software, tools or programming languages. The company focuses on helping students understand how technologies are implemented inside IT companies, how corporate projects are developed and how candidates can prepare themselves for professional opportunities."
+    },
+    {
+      "id": "usp",
+      "priority": 2,
+      "keywords": ["why choose", "why should", "why join", "benefits", "advantage", "special", "unique"],
+      "answer": "Why choose us:\n- Basic-to-advanced training in every course.\n- Industry-oriented practical learning.\n- Training by experienced IT professionals.\n- Minimum five projects in every course.\n- Real-world IT project exposure.\n- Corporate-oriented technical development.\n- Flexible weekday and weekend batches.\n- Weekly mock interview practice.\n- Resume building and refinement.\n- Job application assistance.\n- Two certifications.\n- Individual practical skill assessment.\n- Friendly mentor guidance.\n- Comprehensive Nano Degree programs.\n- Flexible EMI payment options.\n- Minimum enrollment payment of ₹3,000."
+    },
+    {
+      "id": "courses",
+      "priority": 0,
+      "keywords": ["courses", "course list", "all courses", "domains", "how many courses", "what do you teach"],
+      "answer": "We have 22 courses, plus Nano Degrees across all IT domains:\n1. Full Stack Python\n2. Full Stack Java\n3. Full Stack R\n4. Full Stack Development\n5. Machine Learning\n6. Deep Learning\n7. Data Science\n8. Generative AI\n9. Prompt Engineering\n10. AI Agent Development\n11. Large Language Models (LLM)\n12. Small Language Models (SLM)\n13. Vision Language Models (VLM)\n14. GPT\n15. Data Analyst\n16. AI-Integrated Power BI\n17. AWS\n18. Cloud Computing\n19. Microsoft Azure\n20. DevOps\n21. Cyber Security\n22. UI/UX Designing\nType a course name for details."
+    },
+    {
+      "id": "location",
+      "priority": 2,
+      "keywords": ["address", "location", "located", "where", "office", "directions", "landmark"],
+      "answer": "Visit us at 1st Floor Brindhavanam building, CC Road, Dinakaran Paper Office Opp, Old Stand, Salem (near Gandhi Statue, Salem Old Bus Stand, opposite the Dinakaran Newspaper Office). Website: https://genainetworks.in"
+    },
+    {
+      "id": "website",
+      "priority": 3,
+      "keywords": ["website", "web site", "online link"],
+      "answer": "Our website is https://genainetworks.in"
+    },
+    {
+      "id": "contact",
+      "priority": 3,
+      "keywords": ["contact", "phone", "mobile number", "phone number", "email", "mail id", "whatsapp", "call"],
+      "answer": "I don't have a verified phone number or email here. Visit us at 1st Floor Brindhavanam building, CC Road, Dinakaran Paper Office Opp, Old Stand, Salem (near Gandhi Statue, Salem Old Bus Stand, opposite the Dinakaran Newspaper Office). Website: https://genainetworks.in"
+    },
+    {
+      "id": "visit",
+      "priority": 3,
+      "keywords": ["visit", "come in person", "meet"],
+      "answer": "Absolutely. An in-person discussion will help you understand our training environment and suitable options. Visit us at 1st Floor Brindhavanam building, CC Road, Dinakaran Paper Office Opp, Old Stand, Salem (near Gandhi Statue, Salem Old Bus Stand, opposite the Dinakaran Newspaper Office). Website: https://genainetworks.in Which day would be convenient for your visit?"
+    },
+    {
+      "id": "basics",
+      "priority": 1,
+      "keywords": ["basics", "basic", "beginner", "fresher level", "from scratch", "previous knowledge", "prerequisite", "advanced"],
+      "answer": "Yes. Every course covers basic-to-advanced concepts. Every course at Neural Gen-AI Networks covers basic to advanced concepts.\nLearning progression:\n1. Fundamental concepts.\n2. Essential tools and technologies.\n3. Intermediate technical implementation.\n4. Advanced concepts.\n5. Corporate use cases.\n6. Hands-on practical development.\n7. Real-world project implementation.\n8. Technical assessment.\n9. Interview preparation.\n10. Career development support."
+    },
+    {
+      "id": "nocoding",
+      "priority": 3,
+      "keywords": ["no coding", "dont know coding", "don't know coding", "dont know programming", "don't know programming", "programming knowledge", "coding knowledge", "without coding"],
+      "answer": "You don't need to be an expert before joining. Our courses begin with the necessary fundamentals and gradually progress towards advanced practical concepts. We can recommend a suitable learning path based on your current knowledge."
+    },
+    {
+      "id": "nonit",
+      "priority": 2,
+      "keywords": ["non it", "bcom", "b.com", "commerce", "arts", "mechanical", "civil", "non technical", "other background"],
+      "answer": "Yes, you can explore IT careers from a non-IT or non-CS background. Good paths: beginner-friendly programming, Data Analyst, Power BI or Prompt Engineering. Do you enjoy programming, or working with data and business analytics?"
+    },
+    {
+      "id": "recommend",
+      "priority": 2,
+      "keywords": ["which course", "suggest", "recommend", "best course", "confused", "choose", "career guidance", "it job"],
+      "answer": "Here is a quick guide:\n- Complete programming beginner: Full Stack Python\n- Interested in software development: Full Stack Java or Full Stack Development\n- Interested in web applications: Full Stack Development\n- Interested in statistical programming: Full Stack R\n- Interested in artificial intelligence: Machine Learning or Generative AI\n- Interested in AI-powered applications: Generative AI or GPT\n- Interested in AI automation: AI Agent Development\n- Interested in AI model development: Machine Learning, Deep Learning, LLM\n- Interested in lightweight AI models: SLM\n- Interested in image and document intelligence: VLM\n- Interested in business analytics: Data Analyst\n- Interested in dashboards: AI-Integrated Power BI\n- Interested in advanced data analysis: Data Science\n- Interested in cloud infrastructure: Cloud Computing, AWS or Azure\n- Interested in deployment and automation: DevOps\n- Interested in security: Cyber Security\n- Interested in designing digital applications: UI/UX Designing\n- Non-IT background: Beginner-friendly programming, Data Analyst, Power BI or Prompt Engineering\n- Working professional: Relevant upskilling program with flexible batches\n- Business owner: Prompt Engineering, Generative AI or AI Agent Development\n- Comprehensive career transformation: Nano Degree\nWhat interests you most?"
+    },
+    {
+      "id": "difference",
+      "priority": 3,
+      "keywords": ["difference", "compare", "vs"],
+      "answer": "Machine Learning focuses on learning from data and developing prediction models. Generative AI focuses on creating AI-powered applications that generate or process content. AI Agent Development focuses on building intelligent systems that can use tools and perform tasks. For other courses, type the course name to see its details."
+    },
+    {
+      "id": "fees",
+      "priority": 1,
+      "keywords": ["fee", "fees", "price", "cost", "how much", "amount"],
+      "answer": "Reference fees (our team confirms the current fee):\nFull Stack Python: ₹15,000\nFull Stack Java: ₹18,000\nFull Stack R: ₹15,000\nFull Stack Development: ₹14,000\nMachine Learning: ₹5,000\nDeep Learning: ₹12,000\nData Science: ₹22,000\nGenerative AI: ₹30,000\nPrompt Engineering: ₹4,000\nAI Agent Development: ₹15,000\nLarge Language Models (LLM): ₹15,000\nSmall Language Models (SLM): ₹8,000\nVision Language Models (VLM): ₹12,000\nGPT: ₹7,000\nData Analyst: ₹12,000\nAI-Integrated Power BI: ₹3,000\nAWS: ₹12,000\nCloud Computing: ₹12,000\nMicrosoft Azure: ₹12,000\nDevOps: ₹18,000\nCyber Security: ₹18,000\nUI/UX Designing: ₹10,000\nType a course name with 'fee' for its EMI."
+    },
+    {
+      "id": "duration",
+      "priority": 1,
+      "keywords": ["duration", "how long", "months"],
+      "answer": "Reference durations:\nFull Stack Python: 3 month(s)\nFull Stack Java: 4 month(s)\nFull Stack R: 3 month(s)\nFull Stack Development: 3 month(s)\nMachine Learning: 1 month(s)\nDeep Learning: 2 month(s)\nData Science: 4 month(s)\nGenerative AI: 3 month(s)\nPrompt Engineering: 1 month(s)\nAI Agent Development: 2 month(s)\nLarge Language Models (LLM): 2 month(s)\nSmall Language Models (SLM): 1 month(s)\nVision Language Models (VLM): 2 month(s)\nGPT: 1 month(s)\nData Analyst: 2 month(s)\nAI-Integrated Power BI: 1 month(s)\nAWS: 2 month(s)\nCloud Computing: 2 month(s)\nMicrosoft Azure: 2 month(s)\nDevOps: 3 month(s)\nCyber Security: 3 month(s)\nUI/UX Designing: 2 month(s)"
+    },
+    {
+      "id": "emi",
+      "priority": 2,
+      "keywords": ["emi", "instalment", "installment", "monthly", "pay monthly", "payment", "minimum payment", "initial payment", "advance", "joining amount"],
+      "answer": "You can start with a minimum initial payment of ₹3,000 (you may pay more). The remaining fee is split into one instalment per month of course duration. Formula: EMI = (Total fee − Initial payment) ÷ Months. Tell me the course name for exact figures."
+    },
+    {
+      "id": "expensive",
+      "priority": 4,
+      "keywords": ["too high", "expensive", "costly", "cannot afford", "cant afford", "budget"],
+      "answer": "I understand that budget is important. You don't need to arrange the complete course fee immediately. You can begin with a minimum initial payment of three thousand rupees and pay the remaining amount through flexible instalments based on the course duration."
+    },
+    {
+      "id": "discount",
+      "priority": 4,
+      "keywords": ["discount", "offer", "offers", "scholarship", "concession", "reduce the fee"],
+      "answer": "Active offers and eligibility change over time. Our authorized training team will confirm this. Please contact us to check whether any offer applies to your course."
+    },
+    {
+      "id": "credentials",
+      "priority": 5,
+      "keywords": ["otp", "password", "bank details", "card number", "cvv"],
+      "answer": "Please never share passwords, OTPs or banking details in this chat. We will not ask for them."
+    },
+    {
+      "id": "batch",
+      "priority": 1,
+      "keywords": ["batch", "batches", "timing", "timings", "time", "schedule", "weekday", "evening", "morning"],
+      "answer": "Weekday batches: Monday to Saturday, one hour per day.\nBatch 01: 6:00 AM – 7:00 AM\nBatch 02: 7:00 AM – 8:00 AM\nBatch 03: 8:00 AM – 9:00 AM\nBatch 04: 9:00 AM – 10:00 AM\nBatch 05: 10:00 AM – 11:00 AM\nBatch 06: 11:00 AM – 12:00 PM\nBatch 07: 12:00 PM – 1:00 PM\nBatch 08: 1:00 PM – 2:00 PM\nBatch 09: 2:00 PM – 3:00 PM\nBatch 10: 3:00 PM – 4:00 PM\nBatch 11: 4:00 PM – 5:00 PM\nBatch 12: 5:00 PM – 6:00 PM\nBatch 13: 6:00 PM – 7:00 PM\nBatch 14: 7:00 PM – 8:00 PM\nBatch 15: 8:00 PM – 9:00 PM\nWeekend batches are also available. Actual availability depends on the course, mentor, active batches and seats."
+    },
+    {
+      "id": "weekend",
+      "priority": 2,
+      "keywords": ["weekend", "saturday", "sunday"],
+      "answer": "Weekend batch (6 hours): 3 hours technical learning, 2 hours hands-on practice and projects, 1 hour mock interview and career development. Our authorized training team will confirm this. (exact day, timing and seats). Weekday batches also get every Saturday for mock interviews, resume refinement and job application assistance."
+    },
+    {
+      "id": "seats",
+      "priority": 4,
+      "keywords": ["seat", "seats", "available seats", "next batch", "start date", "starting date", "when does", "joining date"],
+      "answer": "Seat availability and batch start dates change daily. Our authorized training team will confirm this. Please share your preferred course and timing."
+    },
+    {
+      "id": "time_problem",
+      "priority": 4,
+      "keywords": ["no time", "not enough time", "busy", "dont have time", "don't have time"],
+      "answer": "Our weekday training is only one hour per day, with batches within our morning six to night nine schedule. We also provide weekend batches. Which option would be easier to manage alongside your current responsibilities?"
+    },
+    {
+      "id": "mode",
+      "priority": 3,
+      "keywords": ["online", "offline", "classroom", "training mode"],
+      "answer": "Online/offline availability depends on the course. Our authorized training team will confirm this."
+    },
+    {
+      "id": "far",
+      "priority": 3,
+      "keywords": ["far", "distance", "hostel", "travel"],
+      "answer": "I understand. Our team can check the training modes and batch options available for your selected program so we can identify a convenient arrangement."
+    },
+    {
+      "id": "practical",
+      "priority": 2,
+      "keywords": ["practical", "theory", "project", "projects", "real time", "real world", "hands on", "training method"],
+      "answer": "Every course includes a minimum of five projects.\n\nProjects are designed to help candidates develop:\n- Technical implementation skills.\n- Business requirement understanding.\n- Independent problem-solving ability.\n- Professional development practices.\n- Testing and troubleshooting skills.\n- Project documentation.\n- Portfolio development.\n- Interview project explanation skills.\n\nTraining stages: basics → hands-on → intermediate → advanced → corporate use cases → projects → technical evaluation → career preparation."
+    },
+    {
+      "id": "certificate",
+      "priority": 2,
+      "keywords": ["certificate", "certificates", "certification", "skill meter"],
+      "answer": "We provide two certificates. The Course Completion Certificate confirms your training completion, while the Skill Meter Certificate highlights your assessed practical skills and project performance. These can help you present your technical capabilities more effectively. The Skill Meter Certificate supports resume enhancement, portfolio credibility, technical skill representation, interview confidence and professional profile development."
+    },
+    {
+      "id": "accreditation",
+      "priority": 4,
+      "keywords": ["government approved", "accredited", "accreditation", "recognized", "recognised", "valid certificate"],
+      "answer": "We can't claim external accreditation, government approval or employer recognition unless officially verified. Our authorized training team will confirm this."
+    },
+    {
+      "id": "mentor",
+      "priority": 2,
+      "keywords": ["mentor", "mentors", "trainer", "trainers", "faculty", "teacher", "staff"],
+      "answer": "All mentors have IT industry experience.\nThey handle:\n- Teaching basic-to-advanced technical concepts.\n- Explaining practical industry applications.\n- Assigning and guiding projects.\n- Resolving technical doubts.\n- Evaluating student performance.\n- Sharing industry experience.\n- Conducting technical mock interviews.\n- Refining resumes.\n- Helping candidates identify suitable job roles.\n- Guiding job application activities.\n- Supporting candidates through a friendly learning approach."
+    },
+    {
+      "id": "interview",
+      "priority": 2,
+      "keywords": ["mock interview", "interview", "resume", "cv", "communication"],
+      "answer": "Every Saturday (weekday batches):\n1. Technical mock interviews.\n2. HR mock interviews.\n3. Resume building.\n4. Resume refinement.\n5. Project explanation practice.\n6. Communication improvement.\n7. Technical question and answer practice.\n8. Individual performance feedback.\n9. Relevant job opportunity identification.\n10. Job application assistance.\n\nThe objective is to provide students with repeated interview experience so that they become comfortable attending actual company interviews."
+    },
+    {
+      "id": "job",
+      "priority": 3,
+      "keywords": ["job", "placement", "placements", "placed", "guarantee", "salary", "package", "career support"],
+      "answer": "We focus on helping candidates develop practical skills and become better prepared for IT opportunities. We provide mock interviews, resume refinement, project guidance and job application assistance. Final employment selection depends on the candidate's performance and the company's recruitment requirements. We cannot guarantee employment, placement, salary, interview selection or a job with a particular company."
+    },
+    {
+      "id": "internship",
+      "priority": 4,
+      "keywords": ["internship", "intern"],
+      "answer": "Please confirm current internship opportunities with our authorized team. Visit us at 1st Floor Brindhavanam building, CC Road, Dinakaran Paper Office Opp, Old Stand, Salem (near Gandhi Statue, Salem Old Bus Stand, opposite the Dinakaran Newspaper Office). Website: https://genainetworks.in"
+    },
+    {
+      "id": "demo",
+      "priority": 4,
+      "keywords": ["demo", "trial class", "free class"],
+      "answer": "Certainly. A demo helps you understand our training approach. Demo dates change, so our authorized training team will confirm this."
+    },
+    {
+      "id": "register",
+      "priority": 2,
+      "keywords": ["register", "registration", "enroll", "enrol", "join", "admission", "apply"],
+      "answer": "Please share your preferred batch timing. Our team will check availability and share the official registration process, initial payment (minimum ₹3,000) and instalments. Registration is confirmed only by our team."
+    },
+    {
+      "id": "syllabus",
+      "priority": 1,
+      "keywords": ["syllabus", "roadmap", "topics", "curriculum", "brochure"],
+      "answer": "Which course syllabus would you like? Type the course name, for example 'DevOps syllabus'."
+    },
+    {
+      "id": "nano",
+      "priority": 5,
+      "keywords": ["nano degree", "nanodegree", "nano"],
+      "answer": "We offer Nano Degrees across all IT domains: comprehensive career-oriented programs with an integrated set of skills.\n- Basic-to-advanced learning roadmap.\n- Multiple integrated technologies.\n- Extended practical exposure.\n- Corporate-level project-oriented training.\n- Professional project portfolio development.\n- Technical skill assessment.\n- Career preparation.\n- Experienced mentor guidance.\n- Resume and interview preparation.\nFee, duration and curriculum are confirmed by our authorized training team. Would you like to visit our Salem office this week?"
+    },
+    {
+      "id": "youtube",
+      "priority": 5,
+      "keywords": ["youtube", "self study", "free videos"],
+      "answer": "YouTube is certainly a useful learning resource. The additional value we provide is a structured learning roadmap, experienced IT mentor guidance, practical projects, assessment, doubt clarification and regular interview preparation."
+    },
+    {
+      "id": "parents",
+      "priority": 4,
+      "keywords": ["parents", "father", "mother", "family"],
+      "answer": "Of course. It's important that your parents understand the training and its career value. We can share the complete syllabus, duration, fee structure and training benefits for you to discuss with them."
+    },
+    {
+      "id": "knowbasics",
+      "priority": 5,
+      "keywords": ["already know", "i know the basics"],
+      "answer": "That's useful because we can understand your existing knowledge and help you focus on strengthening your practical and advanced skills. Which technologies have you already worked with?"
+    },
+    {
+      "id": "later",
+      "priority": 3,
+      "keywords": ["later", "not now", "not immediately", "next month"],
+      "answer": "No problem. When are you planning to begin your training? We can reconnect closer to your preferred joining period."
+    },
+    {
+      "id": "think",
+      "priority": 5,
+      "keywords": ["think about it", "let me think"],
+      "answer": "Absolutely. Choosing the right course is an important decision. Is there any particular information you would like to understand better before deciding?"
+    },
+    {
+      "id": "notinterested",
+      "priority": 9,
+      "keywords": ["not interested", "stop messaging", "dont contact", "don't contact", "do not call"],
+      "answer": "No problem. Thank you for your valuable time. Have a wonderful day!"
+    },
+    {
+      "id": "human",
+      "priority": 3,
+      "keywords": ["human", "agent", "talk to someone", "representative", "counsellor", "complaint"],
+      "answer": "I'll connect you with our team. Visit us at 1st Floor Brindhavanam building, CC Road, Dinakaran Paper Office Opp, Old Stand, Salem (near Gandhi Statue, Salem Old Bus Stand, opposite the Dinakaran Newspaper Office). Website: https://genainetworks.in"
+    },
+    {
+      "id": "thanks",
+      "priority": 0,
+      "keywords": ["thanks", "thank you", "bye", "goodbye", "nandri"],
+      "answer": "Thank you for your valuable time. We look forward to supporting your technical learning and career development. Have a great day!"
+    },
+    {
+      "id": "ok",
+      "priority": 0,
+      "keywords": ["ok", "okay", "yes", "sure", "fine"],
+      "answer": "Great. Would you like course details, fees and EMI, batch timings, or an office visit?"
+    },
+    {
+      "id": "ta_greet",
+      "priority": 3,
+      "keywords": ["வணக்கம்"],
+      "answer": "Hello, நான் Neural Gen-AI Networks, Salem-லிருந்து chat பண்ற AI Career Guidance Assistant. IT training சம்பந்தமாக உங்களுக்கு என்ன help வேணும்?"
+    },
+    {
+      "id": "ta_emi",
+      "priority": 4,
+      "keywords": ["emi எப்படி", "கட்டணம்", "fees எவ்வளவு", "ரூபாய்"],
+      "answer": "நீங்க முழு course fee-யும் ஒரே நேரத்துல pay பண்ண வேண்டிய அவசியம் இல்ல. Minimum மூவாயிரம் ரூபாய் initial payment பண்ணி training start பண்ணலாம். Remaining amount-ஐ course duration அடிப்படையில் EMI-ஆ split பண்ணி pay பண்ணிக்கலாம்."
+    },
+    {
+      "id": "ta_time",
+      "priority": 4,
+      "keywords": ["நேரம்", "timing எப்போ", "batch இருக்கா"],
+      "answer": "Weekdays-ல daily ஒரு மணி நேரம் மட்டும் தான் class. Morning six மணியிலிருந்து night nine மணி வரைக்கும் batches இருக்கு. உங்களுக்கு morning comfortable-ஆ இருக்கும், இல்ல evening comfortable-ஆ இருக்குமா?"
+    },
+    {
+      "id": "ta_job",
+      "priority": 4,
+      "keywords": ["வேலை", "job கிடைக்குமா"],
+      "answer": "ஒவ்வொரு Saturday-யும் mock interview practice, resume refinement, job application assistance எல்லாமே இருக்கும். Actual interview attend பண்ணுறதுக்கு தேவையான confidence மற்றும் practical knowledge develop பண்ணிக்கலாம். Job-க்கு guarantee இல்லை."
+    },
+    {
+      "id": "ta_cert",
+      "priority": 4,
+      "keywords": ["certificate கிடைக்குமா", "சான்றிதழ்"],
+      "answer": "Course complete பண்ணும்போது இரண்டு certificates கிடைக்கும். ஒன்று Course Completion Certificate, இன்னொன்று Skill Meter Certificate. Skill Meter Certificate உங்களுடைய assessed practical skills மற்றும் project performance-ஐ highlight பண்ணும்."
+    },
+    {
+      "id": "ta_loc",
+      "priority": 4,
+      "keywords": ["office எங்க", "எங்கே", "முகவரி"],
+      "answer": "நீங்க நேரடியாக நம்ம office-க்கு வந்தீங்கன்னா, உங்களுடைய career goal அடிப்படையில் எந்த course suitable-ஆ இருக்கும்னு detailed-ஆ guide பண்ண முடியும். Salem Old Bus Stand, Gandhi Statue, Dinakaran paper office opposite-ல நம்ம company இருக்கு."
+    },
+    {
+      "id": "ta_basic",
+      "priority": 4,
+      "keywords": ["தெரியாது", "basic-ல இருந்து"],
+      "answer": "நம்ம company-ல எல்லா courses-மே basic level-லிருந்து advanced level வரைக்கும் cover பண்ணுவோம். உங்களுக்கு already technical knowledge இல்லனாலும், fundamentals-லிருந்து ஆரம்பிச்சு practical-ஆ learn பண்ணலாம்."
+    },
+    {
+      "id": "ta_project",
+      "priority": 4,
+      "keywords": ["practical இருக்கா", "project இருக்கா"],
+      "answer": "நம்ம training-ல theory மட்டும் இல்லாமல், IT industry requirements அடிப்படையில் minimum five projects பண்ணுவீங்க. IT industry experience இருக்குற mentors உங்களுக்கு practical implementation-ல guide பண்ணுவாங்க."
+    },
+    {
+      "id": "ta_course",
+      "priority": 3,
+      "keywords": ["course எது", "எந்த course"],
+      "answer": "IT field-ல எந்த மாதிரியான job role-க்கு போகணும்னு ஏதாவது plan இருக்கா? இல்ல எந்த domain choose பண்ணலாம்னு explore பண்ணிட்டு இருக்கீங்களா?"
+    },
+    {
+      "id": "itjob",
+      "priority": 4,
+      "keywords": ["want an it job", "get an it job", "want it job"],
+      "answer": "Understood. To recommend a suitable path, could you tell me whether you're more comfortable with programming, data analysis, designing or infrastructure-related work?"
+    }
+  ]
+}
