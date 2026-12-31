@@ -16,7 +16,22 @@ export function demoFallback(messages: ChatLine[]): string | null {
       previous?.role === "assistant" && !previous.content.includes("preferred course or domain")) return null;
   const text = lines.slice(start).join(" ");
   const domains = ["Full Stack Python", "Full Stack Java", "Full Stack R", "Full Stack Development", "Data Science", "Data Analyst", "Generative AI", "AI Agent Development", "Machine Learning", "Deep Learning", "Prompt Engineering", "Power BI", "Cyber Security", "UI/UX Designing", "AWS", "Microsoft Azure", "Cloud Computing", "DevOps", "Python", "Java", "LLM", "SLM", "VLM", "GPT"];
-  const domain = domains.find(d => text.toLowerCase().includes(d.toLowerCase()));
+  let domain = domains.find(d => text.toLowerCase().includes(d.toLowerCase()));
+  if (!domain) {
+    const shortMap: [RegExp, string][] = [
+      [/\bds\b/i, "Data Science"],
+      [/\bda\b/i, "Data Analyst"],
+      [/\bml\b/i, "Machine Learning"],
+      [/\bdl\b/i, "Deep Learning"],
+      [/\bgen[\s-]*ai\b/i, "Generative AI"],
+      [/\bai\s*agents?\b/i, "AI Agent Development"],
+      [/\bui\s*\/?\s*ux\b/i, "UI/UX Designing"],
+      [/\bfs\b/i, "Full Stack Development"],
+      [/\bcyber\b/i, "Cyber Security"],
+      [/\bai\b/i, "Generative AI"]
+    ];
+    domain = shortMap.find(([re]) => re.test(text))?.[1];
+  }
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(new Date());
   let date = text.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
   if (!date && /\btoday\b/i.test(text)) {
