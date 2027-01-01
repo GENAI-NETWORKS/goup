@@ -248,6 +248,160 @@ function AudioQuestionPlayer({ text }: { text: string }) {
   );
 }
 
+type CodingTestCase = { input: string; expected: string };
+type CodingMeta = { kind: "python"; starterCode: string; testCases: CodingTestCase[] };
+type TestResult = { input: string; expected: string; actual: string; passed: boolean; error?: string };
+
+let pyodidePromise: Promise<any> | null = null;
+function loadPyodideRuntime(): Promise<any> {
+  if (pyodidePromise) return pyodidePromise;
+  pyodidePromise = new Promise((resolve, reject) => {
+    const win = window as any;
+    const init = () => {
+      win.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" })
+        .then(resolve)
+        .catch((err: unknown) => { pyodidePromise = null; reject(err); });
+    };
+    if (win.loadPyodide) { init(); return; }
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    script.async = true;
+    script.onload = init;
+    script.onerror = () => { pyodidePromise = null; reject(new Error("Could not load Python runtime.")); };
+    document.head.appendChild(script);
+  });
+  return pyodidePromise;
+}
+
+function stripPytestMarker(text: string): string {
+  return text.replace(/\n?# __PYTEST_RESULT__:\d+\/\d+\s*$/, "");
+}
+
+function PythonCodingRunner({
+  coding,
+  value,
+  onChange
+}: {
+  coding: CodingMeta;
+  value: string;
+  onChange: (nextText: string) => void;
+}) {
+  const code = value ? stripPytestMarker(value) : coding.starterCode;
+  const [running, setRunning] = useState(false);
+  const [status, setStatus] = useState("");
+  const [results, setResults] = useState<TestResult[] | null>(null);
+
+  async function runTests() {
+    setRunning(true);
+    setStatus("Loading Python 3 runtime...");
+    setResults(null);
+    try {
+      const py = await loadPyodideRuntime();
+      const out: TestResult[] = [];
+      let passedCount = 0;
+
+      for (const tc of coding.testCases) {
+        try {
+          py.globals.set("__student_code__", code);
+          py.globals.set("__test_input__", tc.input);
+          const actualRaw = await py.runPythonAsync(`
+import sys, io
+_old_in, _old_out = sys.stdin, sys.stdout
+sys.stdin = io.StringIO(__test_input__)
+sys.stdout = _buf = io.StringIO()
+try:
+    _ns = {"__name__": "__main__"}
+    exec(__student_code__, _ns)
+finally:
+    sys.stdin, sys.stdout = _old_in, _old_out
+_buf.getvalue()
+`);
+          const actual = String(actualRaw ?? "").trim();
+          const expected = tc.expected.trim();
+          const passed = actual === expected;
+          if (passed) passedCount++;
+          out.push({ input: tc.input, expected, actual, passed });
+        } catch (err: any) {
+          out.push({
+            input: tc.input,
+            expected: tc.expected.trim(),
+            actual: "",
+            passed: false,
+            error: String(err?.message || err).split("\n").slice(-3).join(" ")
+          });
+        }
+      }
+
+      setResults(out);
+      setStatus(`Passed ${passedCount} of ${coding.testCases.length} test cases.`);
+      onChange(`${code}\n# __PYTEST_RESULT__:${passedCount}/${coding.testCases.length}`);
+    } catch (err: any) {
+      setStatus(err?.message || "Failed to execute Python code.");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <div className="form" style={{ gap: 12 }}>
+      <div className="toolbar" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+        <StatusChip tone="primary">Python 3 only</StatusChip>
+        <button type="button" disabled={running || !code.trim()} onClick={() => void runTests()}>
+          {running ? "Running tests..." : "Run Python tests"}
+        </button>
+      </div>
+      <textarea
+        rows={11}
+        spellCheck={false}
+        value={code}
+        placeholder="# Write your Python 3 code here (use input() and print())"
+        onChange={e => onChange(e.target.value)}
+        style={{
+          width: "100%",
+          fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+          fontSize: "0.92rem",
+          lineHeight: 1.5,
+          background: "#0f172a",
+          color: "#e2e8f0",
+          borderColor: "#334155",
+          borderRadius: 10,
+          padding: "12px 14px"
+        }}
+      />
+      {status && (
+        <div style={{ fontSize: "0.88rem", fontWeight: 600, color: results?.every(r => r.passed) ? "#16a34a" : "var(--text-muted)" }}>
+          {status}
+        </div>
+      )}
+      {results && (
+        <div className="form" style={{ gap: 8 }}>
+          {results.map((r, i) => (
+            <div
+              key={i}
+              className="inset"
+              style={{
+                padding: "10px 12px",
+                borderColor: r.passed ? "#16a34a" : "#dc2626",
+                background: r.passed ? "rgba(22,163,74,0.08)" : "rgba(220,38,38,0.08)"
+              }}
+            >
+              <div className="toolbar" style={{ justifyContent: "space-between", marginBottom: 4 }}>
+                <strong style={{ fontSize: "0.86rem" }}>Test case {i + 1}</strong>
+                <StatusChip tone={r.passed ? "success" : "danger"}>{r.passed ? "PASS" : "FAIL"}</StatusChip>
+              </div>
+              <div style={{ fontSize: "0.82rem", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+                <div>Input: {r.input || "(empty)"}</div>
+                <div>Expected: {r.expected}</div>
+                <div>{r.error ? `Error: ${r.error}` : `Output: ${r.actual || "(empty)"}`}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StudentShell({
   title,
   session,
@@ -1343,14 +1497,22 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
             </span>
           </div>
 
-          {current.type === "TEXT" || current.type === "SPOKEN" ? (
+          {current.coding ? (
+            <h2 style={{ fontSize: "1.22rem", marginBottom: 14, whiteSpace: "pre-wrap" }}>{current.prompt}</h2>
+          ) : current.type === "TEXT" || current.type === "SPOKEN" ? (
             <h2 style={{ fontSize: "1.2rem", marginBottom: 14 }}>Audio Listening Question</h2>
           ) : (
             <h2 style={{ fontSize: "1.25rem", marginBottom: 16 }}>{current.prompt}</h2>
           )}
           {perSeconds > 0 && <p style={{ marginBottom: 12 }}>Question time remaining: <strong className="tabular">{duration(questionRemaining)}</strong></p>}
 
-          {current.type === "TEXT" || current.type === "SPOKEN" ? (
+          {current.coding ? (
+            <PythonCodingRunner
+              coding={current.coding}
+              value={answer.text}
+              onChange={nextText => change(current.id, { selected: [], text: nextText })}
+            />
+          ) : current.type === "TEXT" || current.type === "SPOKEN" ? (
             <div className="form" style={{ gap: 10 }}>
               <AudioQuestionPlayer text={current.prompt} />
               <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", margin: 0 }}>

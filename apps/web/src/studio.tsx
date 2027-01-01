@@ -6,12 +6,15 @@ import { Field, Icon, Notice, Panel, StatusChip, Stepper, useToast } from "./ui"
 const LETTERS = ["A", "B", "C", "D"] as const;
 
 type OptionDraft = { text: string; correct: boolean };
+type TestCaseDraft = { input: string; expected: string };
 type QuestionCardDraft = {
   id?: string;
-  type: "SINGLE" | "TEXT";
+  type: "SINGLE" | "TEXT" | "CODING";
   prompt: string;
   modelAnswer?: string;
   keywords?: string;
+  starterCode?: string;
+  testCases?: TestCaseDraft[];
   options: [OptionDraft, OptionDraft, OptionDraft, OptionDraft];
   saved?: boolean;
 };
@@ -29,6 +32,11 @@ function blankQuestion(): QuestionCardDraft {
     prompt: "",
     modelAnswer: "",
     keywords: "",
+    starterCode: "# Read input using input() and print the result\n",
+    testCases: [
+      { input: "", expected: "" },
+      { input: "", expected: "" }
+    ],
     options: [
       { text: "", correct: true },
       { text: "", correct: false },
@@ -113,6 +121,14 @@ export function QuestionStudio() {
           setActiveSlotIdx(sIdx);
           return;
         }
+        if (q.type === "CODING") {
+          const validCases = (q.testCases ?? []).filter(tc => tc.expected.trim().length > 0);
+          if (validCases.length === 0) {
+            setError(`Add at least one test case with expected output for Question ${qIdx + 1} in "${slot.name}".`);
+            setActiveSlotIdx(sIdx);
+            return;
+          }
+        }
       }
     }
 
@@ -135,7 +151,24 @@ export function QuestionStudio() {
         for (let qIdx = 0; qIdx < updatedQuestions.length; qIdx++) {
           const q = updatedQuestions[qIdx];
           if (q.saved && q.id) continue;
-          const payload = q.type === "TEXT"
+          const payload = q.type === "CODING"
+            ? {
+              domainId,
+              type: "TEXT",
+              status: "APPROVED",
+              topic: trimmedName,
+              difficulty: "HARD",
+              marks: 10,
+              prompt: q.prompt.trim(),
+              modelAnswer: `__PYTHON_CODING__:${JSON.stringify({
+                kind: "python",
+                starterCode: q.starterCode ?? "",
+                testCases: (q.testCases ?? []).filter(tc => tc.expected.trim().length > 0)
+              })}`,
+              keywords: ["python"],
+              options: []
+            }
+            : q.type === "TEXT"
             ? {
               domainId,
               type: "TEXT",
@@ -269,12 +302,13 @@ export function QuestionStudio() {
                       value={q.type}
                       onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({
                         ...old,
-                        type: e.target.value as "SINGLE" | "TEXT"
+                        type: e.target.value as "SINGLE" | "TEXT" | "CODING"
                       }))}
                       style={{ minHeight: 34, padding: "4px 10px" }}
                     >
                       <option value="SINGLE">Multiple choice (A-D)</option>
                       <option value="TEXT">English Communication (Audio + Written)</option>
+                      <option value="CODING">Python Coding (Test Cases)</option>
                     </select>
                   </div>
                   {q.saved && <StatusChip tone="success">Saved</StatusChip>}
@@ -282,10 +316,82 @@ export function QuestionStudio() {
                 <textarea
                   rows={2}
                   value={q.prompt}
-                  placeholder={q.type === "TEXT" ? `Enter workplace communication scenario for Question ${qIdx + 1}...` : `Enter question ${qIdx + 1}…`}
+                  placeholder={
+                    q.type === "CODING"
+                      ? `Enter Python coding problem for Question ${qIdx + 1} (mention expected input & output format)...`
+                      : q.type === "TEXT"
+                        ? `Enter workplace communication scenario for Question ${qIdx + 1}...`
+                        : `Enter question ${qIdx + 1}…`
+                  }
                   onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({ ...old, prompt: e.target.value }))}
                 />
-                {q.type === "TEXT" ? (
+                {q.type === "CODING" ? (
+                  <div className="form" style={{ gap: 12 }}>
+                    <Field label="Starter code (Python 3)">
+                      <textarea
+                        rows={4}
+                        value={q.starterCode ?? ""}
+                        onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({ ...old, starterCode: e.target.value }))}
+                        style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "0.88rem" }}
+                      />
+                    </Field>
+                    <div className="form" style={{ gap: 8 }}>
+                      <div className="toolbar" style={{ justifyContent: "space-between" }}>
+                        <strong style={{ fontSize: "0.9rem" }}>Test cases (Python stdin / stdout)</strong>
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() => updateQuestion(activeSlotIdx, qIdx, old => ({
+                            ...old,
+                            testCases: [...(old.testCases ?? []), { input: "", expected: "" }]
+                          }))}
+                        >
+                          <Icon name="plus" size={14} /> Add test case
+                        </button>
+                      </div>
+                      {(q.testCases ?? []).map((tc, tcIdx) => (
+                        <div key={tcIdx} className="form-grid" style={{ gridTemplateColumns: "1fr 1fr auto", alignItems: "end", gap: 8 }}>
+                          <Field label={`Test ${tcIdx + 1} input`}>
+                            <textarea
+                              rows={2}
+                              value={tc.input}
+                              placeholder="e.g. 5"
+                              onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({
+                                ...old,
+                                testCases: (old.testCases ?? []).map((item, i) => (i === tcIdx ? { ...item, input: e.target.value } : item))
+                              }))}
+                              style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "0.84rem" }}
+                            />
+                          </Field>
+                          <Field label={`Test ${tcIdx + 1} expected output`}>
+                            <textarea
+                              rows={2}
+                              value={tc.expected}
+                              placeholder="e.g. 120"
+                              onChange={e => updateQuestion(activeSlotIdx, qIdx, old => ({
+                                ...old,
+                                testCases: (old.testCases ?? []).map((item, i) => (i === tcIdx ? { ...item, expected: e.target.value } : item))
+                              }))}
+                              style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "0.84rem" }}
+                            />
+                          </Field>
+                          <button
+                            type="button"
+                            className="secondary"
+                            aria-label={`Remove test case ${tcIdx + 1}`}
+                            disabled={(q.testCases?.length ?? 0) <= 1}
+                            onClick={() => updateQuestion(activeSlotIdx, qIdx, old => ({
+                              ...old,
+                              testCases: (old.testCases ?? []).filter((_, i) => i !== tcIdx)
+                            }))}
+                          >
+                            <Icon name="trash" size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : q.type === "TEXT" ? (
                   <div className="form" style={{ gap: 10 }}>
                     <Field label="Evaluation guide / model response (optional)">
                       <textarea

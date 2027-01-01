@@ -13,6 +13,22 @@ type AttemptRow = NonNullable<Awaited<ReturnType<typeof loadAttempt>>>;
 async function loadAttempt(id: string) {
   return db.attempt.findUnique({ where: { id }, include: { questions: { orderBy: { position: "asc" }, include: { answer: true } }, violations: { orderBy: { createdAt: "asc" } } } });
 }
+const PYTHON_CODING_PREFIX = "__PYTHON_CODING__:";
+type CodingMeta = { kind: "python"; starterCode: string; testCases: { input: string; expected: string }[] };
+function parseCodingMeta(modelAnswer: string): CodingMeta | null {
+  if (!modelAnswer?.startsWith(PYTHON_CODING_PREFIX)) return null;
+  try {
+    const parsed = JSON.parse(modelAnswer.slice(PYTHON_CODING_PREFIX.length)) as Partial<CodingMeta>;
+    if (parsed.kind === "python" && Array.isArray(parsed.testCases)) {
+      return {
+        kind: "python",
+        starterCode: typeof parsed.starterCode === "string" ? parsed.starterCode : "",
+        testCases: parsed.testCases.map(t => ({ input: String(t.input ?? ""), expected: String(t.expected ?? "") }))
+      };
+    }
+  } catch {}
+  return null;
+}
 function publicAttempt(a: AttemptRow) {
   return {
     id: a.id, testId: a.testId, status: a.status, phase: a.phase, content: a.content, settings: a.settings,
@@ -23,8 +39,10 @@ function publicAttempt(a: AttemptRow) {
       .map(v => ({ type: v.type, createdAt: v.createdAt, snapshot: v.snapshot })) : [],
     questions: a.status === "ACTIVE" ? a.questions.map(q => {
       const s = q.snapshot as unknown as Snapshot;
+      const coding = parseCodingMeta(s.modelAnswer);
       return {
         id: q.id, position: q.position, domain: s.domain, type: s.type, prompt: s.prompt, marks: s.marks,
+        coding,
         options: s.options.map(o => ({ id: o.id, text: o.text })), response: q.answer?.response ?? null
       };
     }) : []
@@ -53,6 +71,23 @@ function rubricScore(snapshot: Snapshot, text: string): { score: number; feedbac
 
 async function scoreText(snapshot: Snapshot, response: ResponseValue): Promise<{ score: number | null; feedback: string; manualReview: boolean }> {
   if (!response.text.trim()) return { score: 0, feedback: "No answer provided.", manualReview: false };
+  const coding = parseCodingMeta(snapshot.modelAnswer);
+  if (coding) {
+    const m = /# __PYTEST_RESULT__:(\d+)\/(\d+)/.exec(response.text);
+    if (m && Number(m[2]) > 0) {
+      const passed = Math.min(Number(m[1]), Number(m[2]));
+      const total = Number(m[2]);
+      const score = Math.round((passed / total) * snapshot.marks * 2) / 2;
+      return {
+        score,
+        feedback: passed === total
+          ? `All ${total} Python test cases passed.`
+          : `Passed ${passed} of ${total} Python test cases.`,
+        manualReview: false
+      };
+    }
+    return { score: 0, feedback: "Python code submitted without passing test cases. Click Run Python tests before submitting.", manualReview: false };
+  }
   const provider = process.env.AI_PROVIDER;
   const apiKey = process.env.AI_API_KEY;
   if (!apiKey || (provider !== "gemini" && provider !== "openai")) {
