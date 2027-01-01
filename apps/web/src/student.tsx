@@ -1502,7 +1502,7 @@ function Interview({ id, dark, toggleDark }: { id: string; dark: boolean; toggle
           ) : current.type === "TEXT" || current.type === "SPOKEN" ? (
             <h2 style={{ fontSize: "1.2rem", marginBottom: 14 }}>Audio Listening Question</h2>
           ) : (
-            <h2 style={{ fontSize: "1.25rem", marginBottom: 16 }}>{current.prompt}</h2>
+            <h2 style={{ fontSize: "1.25rem", marginBottom: 16, whiteSpace: "pre-wrap" }}>{current.prompt}</h2>
           )}
           {perSeconds > 0 && <p style={{ marginBottom: 12 }}>Question time remaining: <strong className="tabular">{duration(questionRemaining)}</strong></p>}
 

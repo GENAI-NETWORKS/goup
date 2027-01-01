@@ -461,7 +461,7 @@ export function InterviewTemplates() {
                         </button>
                       </div>
                     </div>
-                    <div style={{ fontWeight: 500 }}>{q.prompt}</div>
+                    <div style={{ fontWeight: 500, whiteSpace: "pre-wrap" }}>{q.prompt}</div>
                     <div className="form" style={{ gap: 4 }}>
                       {(q.options ?? []).map((o: any, oIdx: number) => (
                         <div key={o.id ?? oIdx} className={`option-row${o.correct ? " correct" : ""}`} style={{ gridTemplateColumns: "28px minmax(0, 1fr)" }}>
