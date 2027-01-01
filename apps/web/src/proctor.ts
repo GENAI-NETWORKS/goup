@@ -84,7 +84,6 @@ export function useProctor(enabled: boolean, active: boolean, settings: Settings
       }).catch(() => {
         // Keep interview flow running with face/head/gaze proctoring if YOLO26 cannot load
         if (token === generation.current && alive.current) {
-          yoloReady.current = true;
           setStatus(s => s.yoloReady ? s : { ...s, yoloReady: true });
         }
       });
@@ -95,7 +94,7 @@ export function useProctor(enabled: boolean, active: boolean, settings: Settings
     } finally { if (alive.current) setLoading(false); }
   }
   function calibrate() {
-    if (!pose.current || !gaze.current || !yoloReady.current || Math.abs(pose.current.yaw) > 35 || Math.abs(pose.current.pitch) > 30) return;
+    if (!pose.current || !gaze.current || Math.abs(pose.current.yaw) > 35 || Math.abs(pose.current.pitch) > 30) return;
     baseline.current = { ...pose.current };
     gazeBaseline.current = gaze.current ? { ...gaze.current } : null;
     setStatus(s => ({ ...s, calibrated: true, message: "Forward position calibrated." }));
@@ -164,18 +163,15 @@ export function useProctor(enabled: boolean, active: boolean, settings: Settings
         const p = pose.current, b = baseline.current;
         const forward = !!p && observation?.bodyStraight !== false && (b ? Math.abs(p.yaw - b.yaw) <= options.current.yaw && Math.abs(p.pitch - b.pitch) <= options.current.pitch
           : Math.abs(p.yaw) < 35 && Math.abs(p.pitch) < 30);
-        if (!processing && !failed && now - lastObjects > 800) {
+        if (yoloReady.current && !processing && !failed && now - lastObjects > 800) {
           processing = true;
           void model.yolo.observe(el).then(value => {
             if (!cancelled) {
-              observation = value; lastObjects = performance.now(); yoloReady.current = true;
-              setStatus(s => s.yoloReady ? s : { ...s, yoloReady: true });
+              observation = value; lastObjects = performance.now();
             }
           }).catch(() => {
             if (cancelled) return;
             failed = true;
-            setStatus(s => ({ ...s, ready: false, yoloReady: false, message: "YOLO26 processing failed. Restart the system check." }));
-            if (active) callback.current("DISCONNECTED");
           }).finally(() => { processing = false; });
         }
         const g = gaze.current, gb = gazeBaseline.current;
