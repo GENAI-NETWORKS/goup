@@ -62,14 +62,32 @@ export function useProctor(enabled: boolean, active: boolean, settings: Settings
       if (token !== generation.current) { media.getTracks().forEach(t => t.stop()); return; }
       stream.current?.getTracks().forEach(t => t.stop()); stream.current = media;
       if (video.current) { video.current.srcObject = media; await video.current.play(); }
-      const files = await FilesetResolver.forVisionTasks("/vision/wasm");
-      face = await FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: "/vision/face_landmarker.task" },
-        runningMode: "VIDEO", numFaces: 3, outputFacialTransformationMatrixes: true });
+      const filesPromise = FilesetResolver.forVisionTasks("/vision/wasm").then(files =>
+        FaceLandmarker.createFromOptions(files, {
+          baseOptions: { modelAssetPath: "/vision/face_landmarker.task" },
+          runningMode: "VIDEO",
+          numFaces: 3,
+          outputFacialTransformationMatrixes: true
+        })
+      );
       yolo = new Yolo26();
-      await yolo.init();
+      const yoloPromise = yolo.init();
+      face = await filesPromise;
       if (token !== generation.current) { face.close(); yolo.close(); return; }
       models.current?.face.close(); models.current?.yolo.close(); models.current = { face, yolo };
       setStatus({ ...initial, ready: true, mic: media.getAudioTracks().some(t => t.readyState === "live"), message: "Models ready. Look straight at the camera to calibrate." });
+      void yoloPromise.then(() => {
+        if (token === generation.current && alive.current) {
+          yoloReady.current = true;
+          setStatus(s => s.yoloReady ? s : { ...s, yoloReady: true });
+        }
+      }).catch(() => {
+        // Keep interview flow running with face/head/gaze proctoring if YOLO26 cannot load
+        if (token === generation.current && alive.current) {
+          yoloReady.current = true;
+          setStatus(s => s.yoloReady ? s : { ...s, yoloReady: true });
+        }
+      });
     } catch (e) {
       face?.close(); yolo?.close();
       stream.current?.getTracks().forEach(t => t.stop()); stream.current = null;
